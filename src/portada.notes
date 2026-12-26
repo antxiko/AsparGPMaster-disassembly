@@ -62,7 +62,7 @@ D 0x9f44 0x9f5f resto_de_version_vieja Lo que queda de una version anterior del 
 D 0x9f5f 0x9f80 resto_de_memoria Lo que hubiera en la memoria al grabar la cinta
 D 0x9f80 0xa000 colores_del_msx De atributo del Spectrum a color del MSX. No es la del juego (0xC4D9): cambian 27 de los 64 primeros
 D 0xa000 0xb800 imagen El dibujo, 6.144 bytes con el orden de lineas de la pantalla del Spectrum
-D 0xb800 0xbb00 atributos Sus 768 atributos
+D 0xb800 0xbb00 atributos Sus 768 atributos. En la fila 7, columnas 7 a 20, tinta negra sobre papel negro (0x40 y 0x00): esconden un texto del dibujo, DINAMIC: LA PASADA
 F 0x9ec9 w1
 F 0x9ecb w1
 F 0x9f44 16

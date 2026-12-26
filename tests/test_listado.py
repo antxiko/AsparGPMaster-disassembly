@@ -125,6 +125,13 @@ class Datos(unittest.TestCase):
         self.assertIsNone(claves.lee("C528712E32A8304"))
         self.assertIsNone(claves.lee(claves.escribe([15, 5, 0, 120, 1, 60, 2, 50, 3, 40])))         # la del campeon
 
+    def test_mensaje_escondido_en_la_portada(self):
+        """Fila 7, columnas 7 a 20: hay dibujo, y la tinta y el papel son los dos negros."""
+        d, o = F.PORTADA, 0x9E98
+        for c in range(7, 21):
+            self.assertEqual(d[0x9F80 - o + (d[0xB800 - o + 7 * 32 + c] & 0x7F)], 0x11)
+        self.assertEqual([c for c in range(32) if d[0x9F80 - o + (d[0xB800 - o + 7 * 32 + c] & 0x7F)] == 0x11 and any(d[0xA000 - o + k * 256 + 7 * 32 + c] for k in range(8))], list(range(7, 21)))
+
     def test_colores_de_la_portada_no_son_los_del_juego(self):
         a, b = F.PORTADA[0x9F80 - 0x9E98:0xA000 - 0x9E98], F.M[0xC4D9:0xC559]
         self.assertEqual(sum(x != y for x, y in zip(a[:64], b[:64])), 27)

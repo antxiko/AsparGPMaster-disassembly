@@ -219,9 +219,20 @@ def semaforo(luz):
     return li
 
 
+def mensaje_escondido():
+    """La fila 7 de la pantalla de carga: arriba, como se ve; abajo, con otra tinta donde la tinta es igual que el papel (columnas 7 a 20)."""
+    li = P.portada()
+    a = li.puntos()[48:72, 48:176]
+    for i in range(7 * 256, 8 * 256):
+        if li.col[i] >> 4 == (li.col[i] & 15):
+            li.col[i] = CIAN << 4 | li.col[i] & 15
+    return np.vstack([a, np.full((4, a.shape[1]), AZUL, np.uint8), li.puntos()[48:72, 48:176]])
+
+
 def main(d):
     os.makedirs(d, exist_ok=True)
     guarda(d, "portada", P.portada().puntos())
+    guarda(d, "mensaje_escondido", mensaje_escondido(), 4)
     guarda(d, "menu_principal", P.menu().puntos())
     guarda(d, "menu_con_joystick", P.menu(True).puntos())
     guarda(d, "menu_competicion", P.menu_competicion().puntos())

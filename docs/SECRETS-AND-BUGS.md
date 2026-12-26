@@ -2,6 +2,14 @@
 
 Found by reading the listing and checked by running the game, except where stated.
 
+## A message hidden in the loading screen
+
+![the message](imagenes/mensaje_escondido.png)
+
+*Above, the loading screen as it is seen. Below, the same piece with another ink.*
+
+Between the two stripes, under the name, there seems to be nothing. **There is: it says `DINAMIC: LA PASADA`** (something like "Dinamic: awesome"), in black letters on a black background (row 7 of the colours, 0xB800 in `portada.asm`). It has been there since 1988. Why they covered it instead of erasing it, the tape does not say.
+
 ## Into the last race
 
 ![the code](imagenes/clave.gif)

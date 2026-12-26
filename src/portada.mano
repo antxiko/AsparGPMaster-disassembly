@@ -67,5 +67,5 @@ D 9f80 a000 colores_del_msx De atributo del Spectrum a color del MSX. No es la d
 F 9f80 16
 D a000 b800 imagen El dibujo, 6.144 bytes con el orden de lineas de la pantalla del Spectrum
 F a000 32
-D b800 bb00 atributos Sus 768 atributos
+D b800 bb00 atributos Sus 768 atributos. En la fila 7, columnas 7 a 20, tinta negra sobre papel negro (0x40 y 0x00): esconden un texto del dibujo, DINAMIC: LA PASADA
 F b800 32

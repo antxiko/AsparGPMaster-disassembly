@@ -361,7 +361,9 @@ DATA_imagen:
 	defb 000h,000h,000h,000h,000h,000h,000h,000h,000h,000h,000h,000h,000h,000h,000h,000h,000h,000h,000h,000h,000h,000h,000h,000h,000h,000h,000h,000h,000h,000h,000h,000h	; b7e0  ................................
 
 ; ----------------------------------------------------------------------
-; DATOS atributos: Sus 768 atributos
+; DATOS atributos: Sus 768 atributos. En la fila 7, columnas 7 a 20, tinta
+;   negra sobre papel negro (0x40 y 0x00): esconden un texto del dibujo,
+;   DINAMIC: LA PASADA
 ;   0xb800..0xbb00  (768 bytes)
 DATA_atributos:
 	defb 041h,041h,041h,041h,041h,041h,041h,041h,041h,041h,041h,041h,041h,041h,041h,041h,041h,041h,041h,041h,041h,041h,041h,041h,041h,041h,041h,041h,041h,041h,041h,041h	; b800  AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA

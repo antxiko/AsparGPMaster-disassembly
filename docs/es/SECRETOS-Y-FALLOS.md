@@ -2,6 +2,14 @@
 
 Encontrados leyendo el listado y comprobados ejecutando el juego, salvo donde se dice.
 
+## Un mensaje escondido en la pantalla de carga
+
+![el mensaje](../imagenes/mensaje_escondido.png)
+
+*Arriba, la pantalla de carga como se ve. Abajo, el mismo trozo con otra tinta.*
+
+Entre las dos franjas, debajo del nombre, parece que no hay nada. **Sí lo hay: pone `DINAMIC: LA PASADA`**, en letras negras sobre fondo negro (fila 7 de los colores, 0xB800 de `portada.asm`). Lleva ahí desde 1988. Por qué lo taparon en vez de borrarlo, la cinta no lo dice.
+
 ## Entrar en la última carrera
 
 ![la clave](../imagenes/clave.gif)
