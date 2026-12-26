@@ -1,0 +1,76 @@
+{
+ "version": [
+  1,
+  21
+ ],
+ "blocks": [
+  {
+   "id": 53,
+   "head": "5453582e5249505045522020202020200d0000006d616b655453582076302e3862",
+   "info": "META TSX.RIPPER = makeTSX v0.8b"
+  },
+  {
+   "id": 53,
+   "head": "5453582e4c4f414420202020202020200900000052554e224341533a22",
+   "info": "META TSX.LOAD = RUN\"CAS:\""
+  },
+  {
+   "id": 53,
+   "head": "544f5345432e4e414d45202020202020380000004173706172204750204d6173746572202831393838292844696e616d696329284553295b215d5b52554e274341532d275d5b76302e38625d",
+   "info": "META TOSEC.NAME = Aspar GP Master (1988)(Dinamic)(ES)[!][RUN'CAS-'][v0.8b]"
+  },
+  {
+   "id": 50,
+   "head": "3d0009000f4173706172204750204d6173746572010744696e616d6963020744696e616d696303043139383804026573050467616d6506012d07012d08012d",
+   "info": "ARCHIVE 0x00=Aspar GP Master | 0x01=Dinamic | 0x02=Dinamic | 0x03=1988 | 0x04=es | 0x05=game | 0x06=- | 0x07=- | 0x08=-"
+  },
+  {
+   "id": 75,
+   "head": "f103a002d3774105a0022454",
+   "info": "KCS  pause=1009ms pilot=30675x672T bit0=1345T bit1=672T zpulses=2 opulses=4 lead=1b/0 trail=2b/1 LSb",
+   "data": "block04.raw"
+  },
+  {
+   "id": 75,
+   "head": "9209a002fb1d4005a0022454",
+   "info": "KCS  pause=2450ms pilot=7675x672T bit0=1344T bit1=672T zpulses=2 opulses=4 lead=1b/0 trail=2b/1 LSb",
+   "data": "block05.raw"
+  },
+  {
+   "id": 75,
+   "head": "2a049c02ff7739059c022454",
+   "info": "KCS  pause=1066ms pilot=30719x668T bit0=1337T bit1=668T zpulses=2 opulses=4 lead=1b/0 trail=2b/1 LSb",
+   "data": "block06.raw"
+  },
+  {
+   "id": 75,
+   "head": "df049c02fd1d38059c022454",
+   "info": "KCS  pause=1247ms pilot=7677x668T bit0=1336T bit1=668T zpulses=2 opulses=4 lead=1b/0 trail=2b/1 LSb",
+   "data": "block07.raw"
+  },
+  {
+   "id": 75,
+   "head": "29049e02ff773c059e022454",
+   "info": "KCS  pause=1065ms pilot=30719x670T bit0=1340T bit1=670T zpulses=2 opulses=4 lead=1b/0 trail=2b/1 LSb",
+   "data": "block08.raw"
+  },
+  {
+   "id": 75,
+   "head": "e2049e02fd1d3c059e022454",
+   "info": "KCS  pause=1250ms pilot=7677x670T bit0=1340T bit1=670T zpulses=2 opulses=4 lead=1b/0 trail=2b/1 LSb",
+   "data": "block09.raw"
+  },
+  {
+   "id": 75,
+   "head": "2904a102fd774305a1022454",
+   "info": "KCS  pause=1065ms pilot=30717x673T bit0=1347T bit1=673T zpulses=2 opulses=4 lead=1b/0 trail=2b/1 LSb",
+   "data": "block10.raw"
+  },
+  {
+   "id": 75,
+   "head": "00009f02fd1d3e059f022454",
+   "info": "KCS  pause=0ms pilot=7677x671T bit0=1342T bit1=671T zpulses=2 opulses=4 lead=1b/0 trail=2b/1 LSb",
+   "data": "block11.raw"
+  }
+ ]
+}

@@ -1,0 +1,138 @@
+# Variables del programa compilado (dos bytes cada una, desde 0xFC51) y campos de una moto. Las direcciones y las cuentas son del
+# listado; los nombres los pone este desensamblado, por lo que hace el codigo con cada una.
+0xFC51 motos                direccion de la tabla de motos, 0x8877 (19 bytes por moto)
+0xFC53 modo_cifras          direccion de 0xC341, como se escriben los numeros
+0xFC55 circuitos            direccion de 0x8E9E, la tabla de circuitos
+0xFC57 mandos_al_azar       direccion de 0x90E8
+0xFC59 letras_teclado       direccion de 0xC365, la letra de cada tecla
+0xFC5B teclas               direccion de 0x8E93, las siete teclas elegidas
+0xFC5D reloj                direccion de 0x93F0, el reloj escrito "00:00"
+0xFC5F suelos               direccion de 0xD089, que clase de suelo es cada ficha del mapa
+0xFC61 marcas               direccion de 0x4E17, los tiempos de los doce
+0xFC63 orden                direccion de 0x8950
+0xFC65 motor                direccion de 0x8F9B, lo que gobierna el ruido del motor
+0xFC67 efectos              direccion de 0x904E, la tabla de efectos de sonido
+0xFC69 efecto_caida         0x9056
+0xFC6B efecto_rota          0x9077
+0xFC6D efecto_derrape       0x908E
+0xFC6F efecto_parada        0x9091
+0xFC71 var_C340             direccion de 0xC340, letra doble. Se calcula y no se usa
+0xFC73 reloj_en_marcha      direccion de 0xC342
+0xFC75 var_C344             direccion de 0xC344, lo que dura el segundo
+0xFC77 tabulador            direccion de 0xC345
+0xFC79 circuito             0 a 6
+0xFC7B mejor_tiempo         la mejor vuelta de la tanda, en segundos
+0xFC7D puesto               el puesto que se escribe en la linea de abajo
+0xFC7F mejor_crono          segundos de la mejor vuelta de entrenamientos
+0xFC81 modo                 0 carrera, 1 entrenamientos, 2 practicar
+0xFC83 motos_quedan         las motos que quedan en el campeonato
+0xFC85 salida_x             donde sale la moto
+0xFC87 salida_y
+0xFC89 mirando              0 juega el jugador, 1 demostracion, 2 ve la carrera sin correr
+0xFC8B solo_ver             1 al ver el circuito
+0xFC8D vuelta_en_cabeza     las vueltas que le quedan al primero
+0xFC8F la_mia               numero de la moto del jugador
+0xFC91 tecla_abandonar
+0xFC93 vueltas              las del circuito
+0xFC95 mi_moto              direccion de la moto del jugador
+0xFC97 camara_x             la esquina de lo que se ve
+0xFC99 camara_y
+0xFC9B control              el control de paso que toca
+0xFC9D controles            cuantos tiene el circuito
+0xFC9F seguida              la moto que sigue la camara
+0xFCA1 luz                  la luz del semaforo: 65 apagada, 70 roja y 67 verde (colores del VDP)
+0xFCA3 suceso               0 nada, 1 la espera de la salida, 3 meta, 4 abandono, 5 descalificado, 6 moto rota
+0xFCA5 espera_del_suceso    pasos que tarda en acabar
+0xFCA7 n                    la moto de la que toca ocuparse
+0xFCA9 moto                 su direccion en la tabla
+0xFCAB tecla_pausa
+0xFCAD estado
+0xFCAF mandos               bits: 1 derecha, 2 izquierda, 4 abajo, 8 arriba, 16 freno/embrague
+0xFCB1 vuelta               las que le quedan mas una; el bit 7, que esta encima de la meta
+0xFCB3 x
+0xFCB5 y
+0xFCB7 vel_x                a lo que anda
+0xFCB9 gas_x                a lo que la empuja el motor
+0xFCBB vel_y
+0xFCBD gas_y
+0xFCBF rumbo                los mandos de la vez anterior
+0xFCC1 derrape              cuanto lleva con el embrague pisado
+0xFCC3 espera_reloj         lo que falta para que el reloj se vuelva a ver
+0xFCC5 cuenta               lo que queda para acabar
+0xFCC7 control_x            donde esta el control que toca
+0xFCC9 controles_dir        direccion de los controles del circuito
+0xFCCB control_y
+0xFCCD meta_y               la linea de meta
+0xFCCF meta_x
+0xFCD1 pulsa_arriba
+0xFCD3 tecla_arriba
+0xFCD5 pulsa_abajo
+0xFCD7 tecla_abajo
+0xFCD9 pulsa_izquierda
+0xFCDB tecla_izquierda
+0xFCDD pulsa_derecha
+0xFCDF tecla_derecha
+0xFCE1 pulsa_freno
+0xFCE3 tecla_freno
+0xFCE5 modulo_x             la velocidad sin signo
+0xFCE7 modulo_y
+0xFCE9 km_h                 la mitad de las revoluciones (0x8FA5)
+0xFCEB reparto_gas          divisor de la velocidad
+0xFCED reparto_derrape
+0xFCEF tope                 la velocidad maxima
+0xFCF1 empuje_x             el gas sin signo
+0xFCF3 empuje_y
+0xFCF5 roce_x
+0xFCF7 roce_y
+0xFCF9 mandos_eje
+0xFCFB acelera
+0xFCFD ancho                fichas de ancho del mapa
+0xFCFF paso_x
+0xFD01 hueco_x
+0xFD03 paso_y
+0xFD05 ficha
+0xFD07 datos_circuito
+0xFD09 mapa_circuito
+0xFD0B alto
+0xFD0D salida_en_mapa
+0xFD0F correccion_y
+0xFD11 circuito_montado
+0xFD13 decena_min
+0xFD15 unidad_min
+0xFD17 decena_seg
+0xFD19 unidad_seg
+# Por donde se pasan los datos el compilado y el ensamblador
+0xC310 pasos                contador de interrupciones
+0xC316 resto                el de la ultima division
+0xC301 posicion             fila y columna donde se escribe
+0xCFA1 p1
+0xCFA3 p2
+0xCFA5 p3
+0xCFA7 p4
+0xCFA9 p5
+0xCFAB p6
+0xCFB7 p_salida_x
+0xCFB9 p_salida_y
+0xCFBB p_mirando
+0xCFBF suelo
+0xCFC3 p_x
+0xCFC5 p_y
+0xCFC7 segundos
+0xCFCD i
+0xCFCF mira_x
+0xCFD1 mira_y
+0xD001 tope_i
+# Campos de una moto
++0 estado
++1 x
++3 y
++5 vel_x
++7 gas_x
++9 vel_y
++11 gas_y
++13 dibujo
++14 pinta
++15 rumbo
++16 derrape
++17 vuelta
++18 orden_de_paso

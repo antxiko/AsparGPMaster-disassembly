@@ -1,0 +1,17 @@
+0x9858  # el BLOAD ,R del tercer BIN salta aqui: arranca el juego
+!skip 0xCB13 0z  # escribe el texto que va pegado detras del call, hasta el cero, y sigue por el jp (hl) de 0xCB1E
+!skip 0x92A5 0z  # lo mismo, con la posicion en HL: acaba en jp 0xCB13
+!skip 0x4D7E 0z  # la entrada de la tabla de saltos que acaba en 0xCB13
+!skip 0x7D81 0z  # la letra del menu y el texto pegado: acaba en jp 0xCB13
+!skip 0x749A 0f  # detras del call van las teclas que valen, hasta un 0xFF: las busca con cpir y vuelve detras (jp de 0x74D9, parcheado)
+0xC72C  # la interrupcion: 0xC65A pone jp 0xC72C en 0xFDFD, que es adonde lleva la tabla de IM 2 (0xFE00, llena de 0xFD)
+0xCCC5  # el sonido de cada interrupcion: 0xCC7E escribe esta direccion en el call de 0xC747
+0x510B  # el jr de 0x5109 lleva el salto parcheado por 0x5100: 0 cae aqui y 4 en 0x510F
+0x531C  # 0x51F5 escribe aqui o en 0x5320 el jp de 0x5319: dibujo del derecho
+0x5324  # 0x51CD escribe aqui o en 0x5314 el jp de 0x5311: con el dibujo corrido 1, 2 o 3 puntos
+0x5337  # 0x51F8 escribe aqui o en 0x533B el jp de 0x5334
+0x533B  # el otro destino
+0x86D4  # 0x869E escribe aqui o en 0x8711 el jp de 0x86D1
+0x85BD  # 0x7701 escribe esta direccion en el jp de 0x85A1
+0x85A4  # y 0x83C8 esta
+0x796A  # 0x7929 escribe 0x7960 o 0x796A en el call de 0x7952

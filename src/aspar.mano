@@ -1,0 +1,3174 @@
+# Notas a mano del juego. Formato:  DIR =nombre titulo   (etiqueta)   DIR texto  (comentario de esa instruccion)
+#   DIR == texto  (cabecera)   D ini fin nombre texto  (datos)   F dir anchura
+# tools/anota.py las junta con lo que saca tools/compilado.py y escribe src/aspar.notes.
+
+4d35 == LA TABLA DE SALTOS
+4d35 == El juego son dos mitades: un programa compilado (0x9858-0xB829), que lleva la carrera, y las rutinas en
+4d35 == ensamblador. El compilado llama siempre por esta tabla. Los datos se pasan por 0xCFA1, 0xCFA3...
+4d35 == Aqui acaba tambien el bufer de la pista (0x4001-0x4D34): al correrlo a la izquierda, 0x514F empieza un
+4d35 == byte mas alla y estropea este 0xC3. No pasa nada: nadie entra por el primer salto.
+D 4d35 4d45 saltos_sin_uso Cinco saltos y un ret que no usa nadie: el arranque con enlace de desarrollo (0xCD60, dos veces), pintar un dibujo (0xC3C6 y 0xC415) y preparar la maquina (0xC591)
+F 4d35 3,1,3
+4d45 =v_borra_pantalla
+4d45 borra la pantalla
+D 4d48 4d4e saltos_vacios_1 Dos saltos a 0x4E55, que es un ret
+F 4d48 3
+4d4e =v_borra_memoria
+4d4e BC bytes a cero desde HL
+D 4d51 4d54 salto_vacio_2 Otro salto a un ret
+4d54 =v_tecla_pulsada
+4d54 0 si la tecla A esta pulsada
+4d57 =v_azar
+4d57 un numero al azar
+D 4d5a 4d5d salto_azar_entre Al azar entre dos limites (0xC905). El compilado no lo usa
+4d5d =v_guarda_palabra
+4d5d HL en la direccion DE, y DE + 2
+D 4d60 4d66 saltos_sin_uso_2 Leer un numero (0xC93A) y un texto (0xC99F) del teclado. No los usa nadie
+F 4d60 3
+4d66 =v_multiplica
+4d66 HL = HL x BC
+4d69 =v_multiplica_8
+4d69 A = A x C
+4d6c =v_divide
+4d6c HL = HL / BC
+D 4d6f 4d72 salto_divide_8 Division de ocho bits. No la usa nadie
+4d72 =v_espera
+4d72 espera un rato, o una tecla si A es 0
+D 4d75 4d78 salto_vacio_3 Otro salto a un ret
+4d78 =v_escribe_byte
+4d78 escribe el numero A
+4d7b =v_escribe_numero
+4d7b escribe el numero HL
+4d7e =v_escribe_texto
+4d7e escribe el texto que va detras del call
+4d81 =v_escribe_letra
+4d81 escribe la letra A
+D 4d84 4d8a saltos_sin_uso_3 Salto de linea y tabulador
+F 4d84 3
+4d8a =v_prepara_pista
+4d8a apunta mapa, fichas y salida para pintar la pista
+4d8d =v_compone_pista
+4d8d la pista que se ve, al bufer
+4d90 =v_pinta_dibujo
+4d90 un dibujo con mascara, al bufer
+4d93 =v_vuelca_pista
+4d93 el bufer, a la pantalla
+4d96 =v_pinta_motos
+4d96 todas las motos y el puente de la salida
+4d99 =v_mira_choques
+4d99 si la moto choca con otra
+4d9c =v_monta_circuito
+4d9c construye el mapa del circuito
+D 4d9f 4da2 salto_84da Salto a 0x84DA. No lo usa nadie
+4da2 =v_marca_reloj
+4da2 adelanta el reloj
+D 4da5 4dab saltos_sin_uso_4 A 0x9023 y 0xCC57, callar el sonido. No los usa nadie
+F 4da5 3
+4dab =v_calla_motor
+4dab calla el ruido del motor
+4dae =v_prepara_sonido
+4dae deja el sonido listo
+4db1 =v_mitad_p1
+4db1 p1 / 2, con signo
+4db4 =v_efecto
+4db4 lanza un efecto de sonido
+4db7 =v_pinta_decorado
+4db7 pinta uno de los doce decorados
+4dba =v_menu_principal
+4dba el menu principal
+4dbd =v_menu_competicion
+4dbd el menu de la competicion
+D 4dc0 4dc3 salto_reloj_a_cero A 0x93ED, escribir 00:00
+4dc3 =v_puntos_a_cero
+4dc3 los puntos del campeonato, a cero
+4dc6 =v_clasificacion_mundial
+4dc6 la clasificacion del campeonato
+4dc9 =v_puesto_por_tiempo
+4dc9 el puesto que da un tiempo
+4dcc =v_parrilla
+4dcc la parrilla de salida
+4dcf =v_tiempos_rivales
+4dcf sortea los tiempos de los rivales
+4dd2 =v_cruza_meta
+4dd2 apunta un paso por meta y rehace el orden
+4dd5 =v_resultado_carrera
+4dd5 la clasificacion de la carrera
+4dd8 =v_mueve_camara
+4dd8 la camara sigue a la moto
+D 4ddb 4e05 direcciones De aqui saca el compilado donde esta cada tabla: 21 palabras, de las que usa trece
+F 4ddb w4
+D 4e05 4e07 en_campeonato 0 al arrancar; a 1 cuando hay un campeonato empezado
+D 4e07 4e17 clave Los diez bytes de la clave y sus letras. Tambien sirve para ordenar los puntos (doce bytes)
+D 4e17 4e23 tiempos El tiempo de entrenamientos de cada corredor, en segundos
+D 4e23 4e2f tiempos_en_orden Los mismos, de menor a mayor
+D 4e2f 4e3b parrilla El corredor que sale en cada puesto. Los ocho primeros corren
+D 4e3b 4e55 vueltas_y_paso Vuelta y orden de paso de cada moto, para saber quien va delante
+4e55 =nada Donde acaban los saltos que no hacen nada
+4e55 vuelve sin hacer nada
+D 4e56 4fd6 filas_de_pantalla La direccion de cada linea en una pantalla del Spectrum, 192 palabras. Solo se leen las 0x4E76-0x4E9D, para borrar la pantalla a oleadas
+F 4e56 w8
+
+4fd6 == LA PISTA
+4fd6 == Se compone en 0x4001, 21 bytes por 160 lineas, y de ahi se vuelcan 144 x 144 puntos. El mapa son fichas de
+4fd6 == 16 x 16 puntos; X va de dos en dos puntos (ocho pasos por ficha) e Y de uno en uno.
+4fd6 =prepara_pista p1 mapa, p2 fichas, p3 ancho y p4 alto del mapa, p_x y p_y la salida. Lo escribe todo dentro de las rutinas que lo usan
+4fd6 el mapa
+4fd9 al ld de 0x5069
+4fdc los dibujos de las fichas
+4fdf al ld de 0x50A2
+4fe2 el ancho del mapa
+4fe5 para multiplicar la fila
+4fe8 y para saltar de fila
+4fee x 8, los pasos de una ficha
+4ff1 72 pasos es lo que se ve
+4ff5 lo mas a la derecha que va la camara
+4ff8 el alto del mapa
+4ffe x 16 lineas
+5002 menos las 144 que se ven
+5006 lo mas abajo que va la camara
+5009 donde se sale
+500c 8 pasos a la izquierda
+5010 ahi empieza el puente de la salida
+5013 y en vertical
+5016 72 lineas mas arriba
+501a tambien para el puente
+501e =compone_pista p1 = Y y p2 = X de la esquina que se ve. Monta diez por diez fichas y corre el bufer lo que falte
+501e la Y de la camara
+5021 la guarda para pintar encima
+5024 y para el sprite del jugador
+5027 lo que pasa de una ficha entera
+502a lineas que habra que saltarse
+502d la fila del mapa: Y / 16
+503d DE = la fila
+503e ocho vueltas de multiplicar
+5040 el ancho lo escribe 0x4FE5
+5045 HL = fila x ancho
+504c a DE
+504d la X de la camara
+5050 para el sprite
+5053 X / 4 = bytes desde la izquierda
+505b para pintar encima
+505e una ficha son dos bytes
+5061 si sobra uno, se salta luego
+5064 X / 8 = la columna del mapa
+5068 fila x ancho + columna
+5069 mas donde esta el mapa
+506d aqui se apuntan las cien fichas
+5071 DE recorre el mapa
+5072 diez filas
+5075 el principio de la fila
+5076 y su sitio en la lista
+5078 diez fichas
+507b la ficha del mapa
+507c de 0x1A a 0x21 son la misma,
+5080 con distinto suelo:
+5084 se pinta siempre la 0x1A
+5086 y sus reflejadas, igual
+5090 numero sin el bit 7
+5093 x 32: lo que ocupa una ficha
+5095 la ficha siguiente
+50a2 0xD009, escrito por 0x4FDF
+50a5 su dibujo
+50a6 con el bit 7...
+50aa hasta 0xAC son fichas propias,
+50ae 128 mas adelante
+50b2 y no se reflejan
+50b6 desde 0xAD, la misma ficha de abajo arriba:
+50b9 empieza por la ultima linea
+50ba apunta el dibujo
+50c0 y si va del reves (bit 7)
+50c3 las fichas se apuntan por columnas
+50cc la fila siguiente
+50d4 el principio de la fila del mapa
+50d5 mas el ancho, escrito por 0x4FE8
+50de el bufer
+50e1 la lista de fichas
+50e5 diez columnas
+50e8 diez fichas hacia abajo
+50eb el dibujo
+50f5 del reves?
+50fb derecho: salta la resta de abajo
+5100 el desplazamiento del jr de 0x5109
+5103 dieciseis lineas
+5105 dos bytes
+5109 con 0 resta; con 4 sigue por 0x510F
+510b dos lineas atras: la ficha, de abajo arriba
+510f la linea de abajo del bufer
+5110 21 bytes menos los dos escritos
+5116 las 16 lineas
+511a la ficha de debajo
+511d vuelve arriba, dos bytes a la derecha
+5125 las diez columnas
+5127 las lineas que sobran por arriba
+512f 21 bytes cada una
+5132 se las salta
+5136 y el byte que sobra por la izquierda
+513a desde el principio del bufer
+513e lo primero que se ve
+5141 lo que falta para la X exacta
+5144 cuatro pasos por byte
+5146 para correr luego los dibujos
+5149 nada que correr
+514a dos pasos o tres?
+514f desde el final del bufer
+5152 160 lineas
+5155 21 bytes
+5157 cuatro puntos a la izquierda
+515f si eran justo dos pasos, ya esta
+5161 uno: dos veces un punto
+5166 160 lineas
+516b un punto a la izquierda
+5176 vuelve con la pista en el bufer
+5177 =pinta_dibujo p1 = Y, p2 = X, p3 = el dibujo (lineas, bytes y datos), p4 bit 7: de abajo arriba. Lo recorta por los cuatro lados
+5177 el dibujo
+517a sus lineas
+517c y bytes por linea: la mitad dibujo y la mitad mascara
+517e donde empiezan los puntos
+5181 la ultima linea
+5183 por si va del reves
+5187 para el ldir que copia la linea
+518d dos lineas atras
+5190 al ld de 0x531C
+5193 y al de 0x5337
+5196 lo que ocupa el dibujo sin la mascara
+5199 para copiarlo en dos mitades
+519c a cada lado del relleno
+519f la X
+51a3 siempre par
+51a9 la mitad del dibujo, si se corre
+51b3 lo que hay que correrlo
+51b5 0, 1, 2 o 3 pasos
+51b8 sin correr, copia seguida
+51bd corrido, ocupa un byte mas
+51be y se copia en dos mitades
+51c1 el relleno: dos bits por paso
+51cd por donde entra la copia
+51d0 los bits que rellenan
+51d4 la mascara va detras del dibujo
+51d8 cuantos bytes hay que correr
+51de del reves?
+51e3 del derecho: suma nada
+51e9 adc hl,de
+51ed del reves: dos lineas atras
+51f3 sbc hl,de
+51f5 el salto de la copia seguida
+51f8 el de la copia corrida
+51fc sumar o restar al recortar
+51ff los bordes de la ventana: 0, 143, 0 y 17
+5203 la Y
+5206 menos la de la camara
+520b DE = la camara
+520d cae por debajo del borde de arriba
+5210 sale por arriba: cuanto
+5211 demasiado lejos
+5212 las lineas que se salen
+5216 se ve algo?
+5217 no
+5218 recorta por arriba
+521a mas de 255 lineas mas abajo: no se ve
+521e contra el borde de arriba
+5223 contra el de abajo
+522a debajo de la ventana
+522d lineas que se pierden
+5230 no se pierde ninguna
+5232 las que se salta
+5233 las que quedan
+5237 empieza en el borde
+523b la ultima linea
+523f se pasa del borde de abajo?
+5247 llega justo
+524b quita las que sobran
+524f la linea donde empieza
+5253 y el byte
+5257 la X en bytes
+525a la de la camara
+525e X / 4
+5269 lo mismo, por la izquierda
+526c demasiado a la izquierda
+526f pegado al borde: no se ve
+5272 se ve algo?
+5276 demasiado a la derecha
+527c contra el borde izquierdo
+5281 contra el derecho
+528b columnas que se pierden
+528f las que se salta
+5291 las que quedan
+5295 empieza en el borde
+5299 y por la derecha
+52a2 quita las que sobran
+52a6 lineas que se salta, escritas por 0x522D
+52a8 bytes que se salta
+52aa la columna
+52ab al ld bc de 0x5303
+52ae lo que se pinta de cada linea
+52b2 cuantas lineas
+52b6 y desde cual
+52bb la linea ya corrida
+52c2 se empieza por lo que se ve
+52c5 los puntos del dibujo
+52ca lineas que se salta
+52ce una linea del dibujo; con el del reves es una resta
+52d4 del reves?
+52db entonces hay que empezar por el final:
+52de lineas - 1
+52e3 por los bytes de una linea
+52eb la ultima linea
+52ec linea por 21 bytes
+52f7 una multiplicacion por sumas
+52fe el principio de lo que se ve
+5303 mas la columna
+5307 IX = donde se pinta
+530a HL = de donde se lee
+530d las lineas que quedan
+530e aqui se prepara la linea
+5311 0x5314 seguida o 0x5324 corrida
+5314 los bytes de la linea, dibujo y mascara
+5319 0x5320 del derecho, 0x531C del reves
+531c dos lineas atras
+5320 HL = la linea preparada
+5321 a mezclarla
+5324 la mitad del dibujo
+5329 ceros que entran por la derecha
+532d y la mitad de la mascara
+5331 unos que entran por la derecha
+5334 0x533B del derecho, 0x5337 del reves
+5337 dos lineas atras
+533b guarda por donde va
+533c los pasos que hay que correrla
+5342 dos o mas: cuatro puntos de golpe
+5349 a la derecha
+534f si eran dos, ya esta
+5351 uno: dos puntos
+5359 a la derecha
+535f y otra vez
+5361 donde se pinta
+5364 la linea, desde lo que se ve
+5368 los bytes de la linea
+536a lo que hay en la pista
+536b la mascara abre el hueco
+536e y se pone el dibujo. 0x8718 lo quita (dos nop) para dejar solo el hueco
+5378 la linea de abajo
+537d quedan lineas
+5381 vuelve
+5382 =vuelca_pista 144 x 144 puntos del bufer al VDP: 18 filas de 18 caracteres, a partir de la fila 4 y la columna 3
+5382 lo primero que se ve
+5388 21 bytes por linea
+538b dieciocho filas
+538d desde la cuarta
+5391 columna 3 x 8 bytes
+5398 un tercio cada ocho filas: la direccion es fila x 256
+53a2 dieciocho caracteres
+53a7 ocho lineas de cada uno
+53a8 al VDP
+53c6 el caracter de la derecha
+53cb por donde va, escrito por 0x5385
+53ce ocho lineas mas abajo
+53d6 la fila siguiente
+D 53da 53de ventana Lo que se ve: lineas 0 a 143 y bytes 0 a 17
+D 53de 53fe linea_corrida Aqui prepara 0x5177 cada linea. En la cinta hay un trozo del fuente
+F 53de 16
+D 53fe 5400 camara_y_copia
+F 53fe w1
+D 5400 5402 camara_x_copia En bytes
+F 5400 w1
+D 5402 5404 principio_ventana
+F 5402 w1
+D 5404 5544 relleno_ff No lo lee ni lo escribe ninguna instruccion del listado
+F 5404 16
+D 5544 5670 lista_de_fichas Diez columnas de diez fichas: direccion del dibujo y si va del reves. En la cinta queda un trozo del fuente
+F 5544 16
+
+5670 == LOS DECORADOS
+5670 == Menus y marcos se montan con 67 piezas de 8 puntos o mas, repetidas en fila o en columna. Cada pieza lleva sus
+5670 == puntos linea a linea y sus atributos del Spectrum, que 0xC4D9 pasa a colores del MSX.
+D 5670 5790 sprites_moto Nueve dibujos de 16 x 16 del sprite que colorea la moto del jugador. 0xC5D2 hace los que van de abajo arriba
+F 5670 32
+D 5790 57a8 indice_decorados Donde empieza cada uno de los doce
+F 5790 w12
+D 57a8 5bb2 decorados Por pieza, cuatro bytes: numero, Y, X en medios caracteres y repeticiones (con el bit 7, hacia abajo). Acaban en 0xFF
+F 57a8 16
+D 5bb2 5bbb fin_del_menu 0xFF: el decorado 11 acaba aqui. El menu de la competicion pone 0x2E y salen dos piezas 46 mas
+F 5bb2 1,4,3,1
+D 5bbb 5c41 indice_piezas Donde empieza cada pieza, contando desde 0x5C41
+F 5bbb w8
+D 5c41 61d5 piezas Lineas, bytes de ancho, los puntos y los atributos
+F 5c41 16
+D 61d5 61de lados_de_bordillo Que lados del bordillo se tocan: bits 1, 2, 4 y 8
+D 61de 61e9 fichas_de_bordillo La ficha de cada pareja de lados
+D 61e9 61eb ancho_mapa
+F 61e9 w1
+D 61eb 61ed alto_mapa
+F 61eb w1
+D 61ed 61f8 borra_mapa_suelto Codigo que borra el mapa desde 0xE5A9. No lleva a el ningun salto
+61f8 == MONTAR UN CIRCUITO
+61f8 == El mapa no viene hecho. Cada circuito es una lista de tramos (recta, curva...) que se encadenan, mas otra de
+61f8 == objetos (gradas, letreros, arboles). Se llena de hierba el mapa de 0xE5A9, se cerca y se van poniendo.
+61f8 =monta_circuito p1 = el circuito. Rehace el mapa entero en 0xE5A9 y ensena su ficha
+61f8 borra la pantalla con la cortina
+61fb nada de interrupciones mientras se monta
+61fc el circuito
+6204 su descripcion
+6207 la primera palabra, el mapa
+620b lo demas, para la ficha
+620f para el plano
+6214 alto
+6215 para las cuentas
+621a ancho
+6222 alto x ancho
+6223 fichas que tiene
+6228 donde se monta
+622b hierba (la ficha 0x71)
+6232 todo el mapa
+6234 le salpica matojos
+6237 y le pone la cerca
+623b empieza con piezas enteras
+623e y con el rumbo 0
+6249 donde empieza el primer tramo
+6251 el primer sitio
+6256 detras vienen los tramos
+625a el primer tramo
+625d a pintarlo
+6260 el tramo que se acaba de poner
+6264 por que extremo se sigue
+626b por el final
+626e donde empalma, y saca el siguiente
+6271 el lado por el que se une
+6277 coloca el nuevo
+627c por el principio
+627f donde empalma, y saca el siguiente
+6282 el lado
+628e al menos una vez
+6293 lo pinta
+6296 y a por otro. Se sale por 0x64B1
+D 6299 62ab objetos_cerca La cerca, escrita como una lista de objetos: 0x62AF rellena las cuentas
+F 6299 2,3,3,3,5,1,2,1
+D 62ab 62af relleno_cerca Cuatro 0xFF; el primero cierra la lista
+62af =pone_cerca Rellena la lista de 0x6299 con las medidas del mapa y la pinta
+62b2 la mitad del ancho: el objeto 0x44 mide dos
+62b4 en la cerca de arriba
+62b7 y en la de abajo
+62ba ancho - 1
+62c3 la cerca de la derecha
+62c6 alto - 1
+62ce por el ancho
+62d6 menos ancho - 1
+62d8 de la derecha a la fila de abajo
+62de la mitad del alto
+62e0 cerca de la izquierda
+62e3 y cerca de la derecha
+62e6 donde empieza la lista
+62ed la pinta
+62f1 =punto_de_empalme A = desplazamiento: 4 bits de columna y 4 de fila. Deja el punto en 0x66BB
+62f1 la guarda
+62f2 las columnas
+62f8 a DE
+62fc las filas
+6300 por el ancho
+6306 mas las columnas
+6307 desde el tramo actual
+630c el punto
+6310 =coloca_tramo A = por que esquina se une el nuevo: 1 arriba izquierda, 2 arriba derecha, 3 abajo izquierda, 4 abajo derecha
+6320 tal cual
+6327 el ancho del tramo nuevo
+6331 a la izquierda
+6337 el alto
+633d por el ancho del mapa
+6349 hacia arriba
+634f el alto
+635b por el ancho del mapa
+6361 hacia arriba
+6366 y ademas el ancho
+6370 a la izquierda
+6376 =pinta_pieza_en_mapa La pieza de 0x66AF (alto 0x66B7, ancho 0x66B8) en 0x66AB
+6376 filas
+637a de donde sale
+637d donde va
+6381 el principio de la fila
+6386 columnas
+638b objeto o tramo?
+6392 un objeto se copia tal cual
+6395 0 en un tramo: no se toca
+639a de 0x80 a 0x87, bordillo
+63a6 cual de los ocho
+63b1 el lado del tramo
+63b5 el rumbo que se lleva
+63b9 el lado que pone el rumbo
+63bd los dos juntos
+63c4 existe esa pareja?
+63c9 la siguiente
+63cf se acabo la tabla
+63d5 no existe: quita un lado
+63e7 deja solo los de arriba y abajo
+63ec deja solo los de izquierda y derecha
+63f1 1 es la raya del centro
+63f6 lo demas: asfalto y hierba del borde
+63f9 al mapa
+63ff la fila de debajo
+6408 mas el ancho
+640b quedan filas
+6413 la ficha de esa pareja
+641c segun la clase de tramo
+6421 =lado_del_rumbo El lado que corresponde al rumbo A (0-3, o 0x80-0x83 al reves)
+642c en la tabla
+6432 0x80-0x83 son el 4 a 7
+6436 =saca_tramo Lee de la lista el tramo que viene
+6436 por donde va la lista
+6439 el codigo
+643d bit 7: detras viene cuantas veces
+6448 las veces
+644c el que vendra despues
+644e se acaba la lista?
+6452 lo guarda para girar el rumbo
+6455 por el final
+645d bit 5: se une por el principio
+6466 los otros cinco bits, el numero de tramo
+646a cinco bytes por tramo
+6472 la tabla de tramos
+6479 donde esta su dibujo
+647c el ancho
+6481 el alto
+6486 y las fichas
+648b =siguiente_tramo A = desplazamiento del empalme. Resta una repeticion y, si se acabaron, saca otro tramo. Vuelve con el lado por el que se une
+648b el punto donde acaba el actual
+648e las veces que faltan
+6497 el lado
+649b el siguiente de la lista
+64a5 0xFF: circuito acabado
+64a9 primero, el rumbo
+64ac y saca el tramo
+64b1 tira la vuelta
+64b3 borra la pantalla
+64b6 el plano
+64ba los objetos
+64be y la ficha con los datos
+64c1 =color_de_bordillo A menos 0x0F o 0x13, segun el tramo: son dos juegos de fichas
+64c5 el numero de tramo
+64c9 del 0 al 7
+64cd del 8 al 15
+64d1 del 16 al 19
+64d5 del 20 al 23
+64d8 uno
+64dc el otro
+64df =raya_del_centro La ficha de la raya, segun el rumbo
+64e2 0x2D mas el rumbo
+64ea =gira_rumbo Cambia el rumbo si el tramo que se acaba es una curva
+64ee una pareja de curvas por rumbo
+64f2 el rumbo
+64f5 los cuatro del reves
+64f9 dos bytes por rumbo
+6503 el tramo que viene
+650c gira a un lado?
+6512 al otro?
+6515 no: sigue igual
+651a gira hacia atras
+651d del 0 se pasa al 0x83
+6521 y del 0x80 al 3
+6528 gira hacia delante
+652b del 0x83 se pasa al 0
+652f y del 3 al 0x80
+6539 0x80-0x83 son el 4 a 7
+653d los saltos de un grupo a otro
+6553 =ficha_de_asfalto Del numero del tramo a la ficha: 0x23 o 0x27 mas
+655d =salpica_hierba 256 parejas de fichas 0x84 y 0x85 en sitios que salen de la direccion del circuito: siempre los mismos
+655d la semilla
+6563 el tamano del mapa
+656d para no salirse
+6570 256 veces
+6573 un sitio
+6576 un matojo
+6579 otro sitio
+657c y el otro
+6583 =sitio_al_azar HL = un sitio del mapa. Cada numero sale del anterior por 105
+6583 la semilla, que va cambiando
+6588 x 4
+658a x 5
+658b x 40
+658e por 41
+658f y lo que queda de la cuenta
+6593 para la proxima
+6597 las fichas que hay
+659c fuera del mapa: otro
+659e en el mapa
+D 65a3 65a9 variables_objetos Vuelta por la lista, sitio, suma y si el desplazamiento es largo
+65a9 =pone_objetos Los objetos: codigo, cuantos si es una fila, y lo que hay desde el anterior. La lista se lee dos veces seguidas, separadas por 0xFF
+65a9 la primera lista
+65ad las fichas se copian tal cual
+65b2 desde el principio del mapa
+65b9 por donde va
+65bd desplazamiento de un byte
+65c2 uno solo
+65c5 el codigo
+65c6 se acabo esta lista
+65cb lo guarda
+65ce bits 6 y 7: una fila de varios
+65d5 el desplazamiento
+65d7 0x80: son dos bytes
+65e4 cuantos
+65ea el desplazamiento, corto o largo
+65f6 corto o largo?
+65fd dos bytes
+6605 un byte
+660c desde el anterior
+6610 en el mapa
+6615 para pintarlo
+661d que objeto es
+6620 lo pinta
+6623 quedan de la fila?
+662a el siguiente
+6630 =saca_objeto El dibujo del objeto
+6633 seis bits
+6635 dos bytes cada uno
+6639 la tabla
+6640 el ancho
+6645 el alto
+664a y las fichas
+664f hacia abajo o a la derecha?
+6656 hacia abajo: su alto
+665f por el ancho del mapa
+6669 a la derecha: su ancho
+6674 =repite_objeto Uno mas, BC fichas mas alla
+6678 el sitio
+667b lo pinta
+667e uno menos
+6686 =suma_desplazamiento DE = lo sumado hasta ahora
+668f =desplazamiento_largo Apunta que vienen dos bytes
+6697 era la segunda lista?
+669c si: acabado
+669e no: a por la segunda
+66a1 detras del 0xFF
+D 66ab 66c5 variables_montaje Sitio, tramo, lista, alto y ancho, rumbo, veces que faltan
+F 66ab 2
+D 66c5 66d5 curvas_por_rumbo Para cada uno de los ocho rumbos, la curva que lo adelanta y la que lo atrasa
+F 66c5 2
+D 66d5 6757 tramos 26 tramos: donde esta su dibujo, desplazamiento de los dos extremos y lados por los que se unen
+F 66d5 5
+D 6757 6987 dibujos_tramos Ancho, alto y fichas de cada tramo
+F 6757 16
+D 6987 6a07 indice_objetos Donde esta cada objeto
+F 6987 w8
+D 6a07 6b29 dibujos_objetos Ancho, alto y fichas
+F 6a07 16
+D 6b29 6c78 circuito_jarama Controles de paso (X, Y en fichas, uno por linea), cuantos son, tres datos para el plano, alto, ancho, donde empieza el primer tramo, correccion de la salida, los tramos y las dos listas de objetos
+F 6b29 16
+D 6c78 6dbc circuito_jerez Lo mismo
+F 6c78 16
+D 6dbc 6ee9 circuito_rijeka Lo mismo
+F 6dbc 16
+D 6ee9 7014 circuito_assen Lo mismo
+F 6ee9 16
+D 7014 7134 circuito_nurburgring Lo mismo
+F 7014 16
+D 7134 7252 circuito_brno Lo mismo
+F 7134 16
+D 7252 725f variables_plano Margen, posicion, media de los puntos del plano y la descripcion del circuito
+F 7252 1
+
+725f =pinta_plano El plano del circuito: dos puntos por ficha de asfalto, en el bufer 0x4000, y de ahi a la pantalla
+725f 3.344 bytes
+7265 el bufer, limpio
+726d no ha encontrado la primera ficha
+7270 22 filas de color
+7272 para 0x742E
+7275 la descripcion del mapa
+7279 el alto
+727d y para el bucle
+727f el ancho
+7284 los tres bytes de delante
+7286 donde empieza en vertical
+728b donde empieza en horizontal
+7290 y cada cuantas filas del mapa se baja una linea en vez de dos
+7294 un circuito de 69 filas (Jerez)...
+7298 se queda en 16 filas de color
+729d este 32 no sirve: 0x72B1 lo pisa
+72a5 la columna de cada fila
+72ab lo que falta para eso
+72b1 la fila
+72b4 un 0xC3 que no se usa
+72b9 donde va el nombre, que tampoco: 0x7339 lo cambia
+72be la segunda fila del mapa
+72c4 en el mapa
+72ca sin la primera ni la ultima
+72ce vuelve a la columna del margen
+72d5 la fila siguiente
+72da toca bajar solo una?
+72e0 si
+72e2 no: dos lineas
+72e8 vuelve a contar
+72f2 las fichas de la fila
+72f7 la ficha
+72fb de 0x12 a 0x26: asfalto
+7304 de 0x2D a 0x45: bordillos y raya
+730f de 0x9A a 0xC2: las reflejadas
+731b dos puntos a la derecha
+7323 la ficha siguiente
+7327 el principio de la fila
+7329 mas el ancho
+7331 la fila siguiente
+7333 apaga la pantalla
+7336 arriba a la izquierda
+733c desde el bufer
+7349 19 bytes de ancho
+734f y las lineas que haya
+7357 a la pantalla
+735a la linea de salida: donde salio el primer punto del contorno
+7362 rayada
+7374 en su sitio
+7377 borra otra vez el bufer
+737d con lo que haya en 0x7256
+7386 los colores, a cero: los pone el decorado
+7389 enciende la pantalla
+738d =punto_del_plano Pinta la ficha de 0x7257 si es de asfalto
+738d guarda por donde iba
+7392 0x25 y 0x26, la linea de meta:
+7394 apunta el sitio, por 0x73E3
+739a sin mirar si va del reves
+739c 0x31 y 0x32 no cuentan
+73a4 la linea
+73a8 la columna
+73ac un punto
+73b2 el de su derecha
+73bb (nunca es 0)
+73c2 los dos de debajo
+73db y vuelve
+D 73de 73e3 trozo_suelto_1 Un ld (0x7256),a, pop bc suelto. No lleva a el ningun salto
+73e3 =apunta_meta La primera ficha de meta que sale en el plano
+73e3 ya la tenia?
+73ea no
+73ee su sitio
+73f1 columna en bytes y linea
+73f6 y a pintarla
+D 73f8 7400 raya_de_salida 0x55 y 0xAA, para marcar la salida en el plano
+7400 =pon_punto El punto de linea B y columna C del bufer de 19 bytes por linea
+7405 columna / 8
+740b el punto dentro del byte
+740f no se usa: lo pisa el 0x13
+7412 19 bytes por linea
+7418 mas la columna
+741a desde 0x4000
+7421 cual de los ocho
+7426 lo corre hasta el
+742b se suma a lo que hay
+742e =borra_colores_plano Los colores del plano, con lo que quede en el bufer
+742e desde el bufer, que esta a cero
+743a 22 o 16 filas
+743e 19 caracteres
+D 7444 744a variables_parrilla Sitio de cada moto y el ultimo tiempo escrito
+F 7444 w1,w1,1
+D 744a 744b joystick 0 teclado, 1 joystick
+D 744b 7452 teclas_joystick Las siete de la palanca y el boton; pausa y abandono se eligen
+D 7452 745c topes_clave El valor mas alto de cada uno de los diez bytes de la clave
+D 745c 7472 orden_clave Que dos letras de la clave dan cada byte: la baja y la alta (0, ninguna)
+F 745c 2
+D 7472 747c puntos_por_puesto 20, 17, 15, 13, 10, 9, 8, 7, 6 y 5. Puntuan los ocho que corren
+F 7472 10
+D 747c 7494 margenes_de_tiempo De cada uno de los doce corredores, el minimo y el maximo que se suma al tiempo base del circuito, en cuartos de segundo
+F 747c 2
+D 7494 7495 tiempo_base El del circuito, en segundos
+D 7495 7496 pasos_por_meta Cuantos han pasado
+D 7496 749a esperas Vueltas que dura cada letra del rotulo y cada parada
+F 7496 w2
+749a =espera_opcion Corre el rotulo de abajo hasta que se pulsa una de las teclas que van detras del call, o se acaba. Vuelve con ella
+749a las teclas, detras del call
+749b para el cpir de 0x74CA
+749e donde acaban
+74a2 el 0xFF
+74a5 cuantas son
+74aa y la vuelta
+74ad el rotulo desde el principio
+74b3 la primera espera
+74b9 un paso del rotulo
+74bc se ha acabado: vuelve con 0xFE
+74be mira el teclado
+74c1 nada
+74c6 un pitido
+74ca es de las que valen?
+74d2 no
+74d5 vuelve a poner DINAMIC SOFT.
+74d9 a donde diga 0x74DA
+74dc =paso_del_rotulo Deja pasar una interrupcion y, cuando toca, corre el rotulo una letra. Z si se acaba
+74dc la interrupcion
+74dd lo que falta
+74e4 todavia no toca
+74e8 no se ha acabado
+74eb diez interrupciones por letra
+74f0 la ultima fila
+74f6 una letra mas adelante
+74fe 21 letras
+7501 la escribe
+7507 la siguiente es el final?
+750a si: como si se pulsara 0xFE
+750d =letra_del_rotulo 0xFE es una parada: hueco, y si llega a la columna 21 espera mas
+750f una letra normal
+7512 un espacio
+7517 la columna
+751d la espera larga
+7523 y deja la fila a medias
+D 7527 752c por_donde_va Letra del rotulo y espera
+F 7527 4,1
+D 752c 75db rotulo El texto que corre por los menus: 0xFE son paradas y 0xFF el final. El ? es el signo de copyright, < la N con tilde
+F 752c 32
+75db =firma Escribe DINAMIC SOFT. 1988 en la ultima fila
+75db columna 0, fila 22
+75f8 =resultado_carrera La clasificacion de la carrera. Reparte los puntos
+75f8 el decorado y el nombre del premio
+75fb letra doble
+7600 columna 6, fila 4
+7615 letra normal
+7618 del primero
+761a por el orden de meta
+761e fila 12
+7620 la moto
+7624 no hay mas
+7626 columna 4
+762c el puesto
+7638 que corredor la lleva
+763b por su sitio en la parrilla
+763f el corredor
+7640 y lo borra: ese ya esta
+7642 para el ld de 0x7661
+7645 su nombre
+764a los puntos de su puesto
+7653 para el add de 0x7666
+7659 columna 25
+765e los escribe
+7661 el corredor
+7663 su ficha
+7666 los puntos
+7668 se le suman
+766a la fila siguiente
+7674 debajo, los que no han acabado
+7679 quien queda en la parrilla
+767d ocho
+7680 columna 7
+768a vacio
+768e su nombre
+7691 columna 26
+7696 cero puntos
+769a la fila siguiente
+76a1 el puesto del jugador
+76a4 no ha acabado
+76a8 su fila
+76b0 le marca con el signo ;
+76b8 a esperar una tecla
+76bb =cabecera_premio Decorados 6 y 7 y el nombre del Gran Premio. Prepara tambien las vueltas de la parrilla
+76bb borra la pantalla
+76c1 los dos decorados
+76cb columna 21, fila 8
+76d9 el circuito
+76dc su descripcion, desde el quinto byte
+76e1 las vueltas
+76e2 mas una: la primera es para llegar a la meta
+76e3 en el ld de 0x7A6E
+76e6 detras viene el nombre
+76ec columna 17, fila 9
+76f3 =parrilla_de_salida Ordena, coloca las motos y las ensena. p1 sale con el puesto, desde 1
+76f3 la monta
+76f9 desde 1
+76fb =monta_parrilla Con p1 = 0 deja elegir lado; de 8 en adelante, correr no se puede
+76fb la cabecera
+76fe el semaforo se vera
+7704 el puesto del jugador
+7707 lo guarda
+770d para el programa compilado
+7710 es una demostracion?
+7717 entre los ocho?
+771b no: le quita un segundo y otra vez
+7724 el orden de meta, de 0 a 11
+7728 nadie ha pasado
+7732 las motos en su sitio
+7735 y la lista
+7738 el orden, de la parrilla
+7746 (no hace nada)
+7749 en la demostracion...
+774d espera y sigue
+7752 espera una tecla
+7755 el puesto
+7759 el primero
+775c dentro
+775f se queda fuera
+7765 borra el centro
+7768 columna 3, fila 12
+77f8 espera una tecla
+77fb R
+77fe C
+7802 1: quiere verla
+7808 en la demostracion no elige
+780d borra el centro
+7889 espera una tecla
+788c I: se queda el primero
+788f D
+7893 cambia los dos primeros
+789c y vuelve a colocarlos
+789f sale el segundo
+D 78aa 78ab mejor_del_jugador Su mejor tiempo de entrenamientos. 0xFE si no lo hay
+78ab =escribe_parrilla Los ocho que corren, con su tiempo
+78ab letra doble
+78b0 aun no hay tiempo escrito
+78b6 columna 4, fila 8
+78c9 ocho
+78cb quienes
+78cf y sus tiempos
+78d3 fila 12
+78da el puesto
+78e8 el corredor
+78eb su nombre
+78f1 columna 23
+78f6 su tiempo
+7902 la fila siguiente
+7909 el jugador
+790f fuera de la parrilla
+7913 su fila
+7918 le marca con el signo ;
+791d =escribe_tiempo HL segundos, como M'SS"CC. Las centesimas son al azar, salvo si repite el de antes
+791d centesimas al azar
+7920 igual que el anterior?
+7926 si: mayores que las suyas
+792d para el siguiente
+7931 los minutos
+7938 en cifra
+793d el signo de minutos
+7942 con ceros a la izquierda
+7947 los segundos
+794d el signo de segundos
+7952 0x7960 o 0x796A
+7955 para que el siguiente no sea menor
+7958 las centesimas
+7960 =centesimas_1 De 0 a 49
+7965 otra vez si se pasa
+796a =centesimas_2 El mismo segundo que el de antes: centesimas mayores que las suyas
+796a las del anterior
+796d 59: no cabe otra
+7970 al menos una mas
+7971 cerca del limite, esa misma
+7974 si no, al azar
+797a que sea mayor
+797d y menor de 60
+7982 =puesto_por_tiempo p1 = el tiempo del jugador. Sale con el puesto en p1 y el mejor tiempo en p2
+7982 su mejor marca
+7986 la de ahora
+798a mas de 255 segundos...
+798d vale 254
+7990 mejora?
+7993 la apunta
+7996 en la lista de tiempos
+7999 la ordena
+799c desde 1
+79a3 el mejor de todos
+79ab =ordena_parrilla Ordena los doce tiempos. A = el puesto del jugador
+79ab los doce corredores
+79af en orden
+79b6 una copia de los tiempos
+79c1 donde empieza
+79c3 cada uno...
+79c5 con los que siguen
+79c7 cual es menor?
+79ca esta bien
+79cc cambia los tiempos
+79d3 doce mas alla
+79d5 y los corredores
+79dd vuelve a los tiempos
+79e4 hasta el ultimo
+79e9 el siguiente
+79ef busca al jugador, el corredor 0
+79f8 su puesto
+79fc =coloca_motos Las ocho en la parrilla, de dos en dos
+79fc la X de salida
+7a02 la Y
+7a08 los corredores por orden
+7a0c la tabla de motos
+7a12 cuatro filas
+7a14 de dos
+7a16 borra la ficha
+7a20 estado 1: corre
+7a27 las filas alternas...
+7a2b ocho pasos mas a la derecha
+7a2e y la primera de cada fila
+7a32 dieciseis mas
+7a35 X
+7a3b y la Y
+7a44 mirando hacia arriba
+7a48 el corredor
+7a4b como se pinta su moto
+7a53 mas atras, mas tarda:
+7a56 fila + lado + 0 a 3
+7a5f es el jugador?
+7a63 y corre el
+7a69 el no espera
+7a6b lo guarda en derrape
+7a6e vueltas + 1. El numero lo escribe 0x76E3
+7a72 el orden de paso, detras de todos
+7a76 la siguiente moto
+7a7f la fila de atras
+7a8c el final de la tabla
+
+7a91 =menu_principal El menu de entrada. Sale con p1: 0 empezar, 2 continuar con una clave, 0xFE nadie toca nada
+7a91 borra la pantalla
+7a94 nada elegido
+7a99 cierra la lista del decorado 11
+7a9c el decorado 9
+7aa1 columna 13, fila 7
+7aa4 la tecla 1
+7ab2 columna 17, fila 8
+7ac3 columna 10, fila 10
+7ac6 la tecla 2
+7ad5 columna 14, fila 11
+7ae7 la firma, abajo
+7aea columna 18, fila 2
+7aed letra doble
+7aff letra normal
+7b04 columna 17, fila 4
+7b17 y los mandos
+7b1a que tecla?
+7b23 1: comenzar
+7b27 2: continuar
+7b2c 3: teclado
+7b31 4: joystick
+7b36 nadie ha tocado nada
+7b3a un campeonato nuevo
+7b3b lo que se ha elegido
+7b41 cierra la cortina
+7b44 hay uno empezado?
+7b48 si: sigue sin pedir clave
+7b4b columna 0, fila 19
+7b59 la clave, debajo
+7b5f quince letras
+7b61 las lee
+7b64 tienen que ser quince
+7b69 aqui va quedando la clave
+7b6d que dos letras hacen cada byte
+7b71 once bytes
+7b73 la de los cuatro bits bajos
+7b78 y la de los altos
+7b7e su valor, o 0
+7b81 a la parte alta
+7b87 la otra
+7b8a juntos
+7b92 los diez primeros...
+7b95 dan la suma de control
+7b98 que es el undecimo
+7b9c el valor mas alto de cada uno
+7ba4 se pasa?
+7bad borra el CODIGO
+7bb0 el primer byte
+7bb6 con su bit 3
+7bb7 el circuito que viene
+7bbe las motos que quedan
+7bc3 circuito 0 y ninguna moto: no vale
+7bc8 bit 3: hay cuatro corredores
+7bcc los puntos del cuarto
+7bd2 los demas, al azar
+7bd7 de 0 a 15
+7bd9 por debajo del cuarto
+7be0 o cero
+7be1 se los da
+7be9 y los cuatro primeros
+7bf0 todos a cero
+7bf3 los tres primeros
+7bf8 el ultimo de los tres
+7bfd de 3 en adelante, tantos
+7c03 los del jugador
+7c08 la diferencia
+7c09 la mitad
+7c0e entre los dos
+7c13 el jugador
+7c16 el siguiente que no tenga
+7c1b esos puntos
+7c1e ordena la clasificacion
+7c23 campeonato empezado
+7c26 sale con un 2
+7c2a =pone_puntos Reparte E parejas de la clave: corredor y puntos
+7c38 =puntos_de C puntos al corredor A
+7c3f borra lo escrito
+7c56 un pitido
+7c5b A = 0: 256 vueltas de espera
+7c74 otra vez al menu
+7c77 =borra_codigo Borra las dos filas del codigo
+7c9c =elige_joystick Las cinco primeras teclas son las de la palanca; pide la pausa y el abandono
+7c9e apunta que es joystick
+7ca1 lo marca en el menu
+7ca4 donde estan las teclas
+7ca7 las de la palanca
+7cad cinco y dos a 0xFF
+7caf la sexta
+7cb3 PAUSA:
+7cb6 pide dos
+7cba =elige_teclado Pide las siete teclas
+7cbb apunta que es teclado
+7cbe lo marca en el menu
+7cc1 borra las siete
+7cce desde la primera
+7cd2 ARRIBA:
+7cd5 siete
+7cd7 pide una
+7cdc otra vez al menu
+7cdf =pide_tecla Escribe el nombre y espera una que no este elegida. La guarda en IX
+7cdf el nombre
+7ce4 espera a que se pulse
+7ce7 L = el numero de tecla, H = la letra
+7cea un pitido
+7cf1 ya elegida?
+7cf5 si: otra
+7cf7 la guarda
+7cfd la que se pueda escribir
+7d03 espera a que se suelte
+7d08 y un poco mas
+7d12 borra la fila
+7d2f =letra_visible Los signos y las teclas sin letra se escriben con el cuadro 0x2C
+7d2f antes del 0
+7d33 despues de la Y. La Z tambien sale como un cuadro
+7d37 una letra
+7d3a una cifra
+7d40 =tecla_repetida Carry si A ya esta entre las elegidas
+7d43 las que ya van
+7d47 desde la primera
+7d4a es esta?
+7d53 =escribe_nombre El texto de HL, hasta un cero, en la fila 20
+7d63 =suma_nibbles La suma de control: los dos nibbles de A, en C con xor
+7d6c los cuatro bits bajos
+7d71 =valor_de_letra La letra A de lo tecleado, de 0 a 15. A = 0 da 0
+7d73 =valor_de_letra_2 Igual, contando la 0
+7d73 lo que se ha escrito
+7d79 una cifra
+7d7e o de la A en adelante
+7d81 =opcion_de_menu Escribe la tecla A y, tres columnas a la derecha, el texto que va detras del call
+D 7d90 7da1 letra_visible_vieja Otra copia de 0x7D2F, que deja pasar el .. No lleva a ella ninguna instruccion
+7da1 =hace_clave Monta la clave del campeonato en 0x4E07
+7da1 en 0x4000, el bufer de la pista
+7da5 el circuito que viene
+7dad las motos
+7db6 el puesto del jugador
+7db9 al septimo byte. Lo pisa lo que viene despues
+7dbc entre los cinco primeros?
+7dc0 si: bit 3
+7dc4 cuatro corredores con sus puntos
+7dcb no: tres
+7dd0 deja uno vacio
+7dd2 los puntos del jugador
+7dda la suma de los diez
+7de0 el undecimo
+7de6 que dos letras hacen cada uno
+7de9 once
+7df3 =reparte_byte Los cuatro bits bajos a una letra y los altos a otra
+7df9 0: los altos van siempre a cero
+7dfc los altos
+7e00 =guarda_nibble Los cuatro bits de A, en la letra que diga la tabla
+7e0d =suma_de_control C = 10 y los veinte nibbles, con xor
+7e0d diez bytes
+7e0f empieza en 10
+7e19 =apunta_puntos Los B primeros de la clasificacion: corredor y puntos
+7e19 la clasificacion
+7e23 sus puntos
+7e2e =puesto_de_la_moto En que sitio de la lista 0x8950 esta el jugador
+7e31 =puesto_de En que sitio esta A. 0xFF si no esta
+7e33 desde el ultimo
+7e38 es el?
+D 7e44 7e45 moto_del_jugador El puesto de la parrilla donde sale, que es el numero de su moto
+7e45 =puntos_que_tiene A = los puntos del corredor A
+7e4c =ficha_corredor HL = la ficha del corredor A
+7e4c 16 bytes por corredor
+7e5a =ordena_puntos La lista 0x8950, por puntos
+7e5a los puntos de los doce...
+7e61 el siguiente
+7e64 ...en fila
+7e6f el orden
+7e77 el que mas tenga
+7e83 =el_que_mas A = el corredor con mas puntos de los que quedan. Le deja un 0xFF
+7e83 desde el ultimo
+7e8a ya sacado
+7e8f empata o gana: se queda el mas bajo de la tabla
+7e9c ya no cuenta
+7ea0 =escribe_mandos TECLADO y JOYSTICK, con el signo ; en el elegido
+7ea0 el teclado, elegido
+7ea2 y el 4 para el joystick
+7eaa al reves
+7eae columna 7, fila 13
+7ebd columna 4, fila 16
+7ece =puntos_a_cero Los doce corredores
+7ed6 el primer byte de la ficha
+7edc =menu_competicion Entre carrera y carrera. Sale con p1 de 1 a 5, 0xFE para el menu principal
+7edc el jugador, en el puesto 0
+7ee0 el decorado 11 sigue
+7ee5 el decorado 11
+7eea columna 16, fila 4
+7f80 que tecla?
+7f8b nadie toca nada...
+7f8f es la demostracion
+7f91 de 1 a 6
+7f99 sin tiempo de entrenamientos
+7f9f =escribe_corredor El nombre del corredor A
+7f9f su ficha
+7fa5 =escribe_corredor_centrado Con los espacios que diga su segundo byte
+7fa9 los espacios
+7faf un espacio
+7fb7 el nombre, hasta el cero
+7fc0 =escribe_puntos B filas de la clasificacion, desde el puesto C + 1. HL = quienes
+7fc0 al ld de 0x7FD9
+7fc4 el corredor
+7fc5 al de 0x7FE8 y al de 0x7FFB
+7fcb la fila siguiente
+7fcf columna 2
+7fd4 dos cifras
+7fd9 el puesto
+7fdf lo escribe
+7fe8 el corredor
+7fea su nombre
+7fed rellena con puntos...
+7ff0 hasta la columna 26
+7ffb el corredor
+7ffe no se usa
+8000 sus puntos
+8003 los escribe
+8007 numeros sin ceros
+800c quedan
+800f =clasificacion_mundial La del campeonato: los cuatro primeros y, si el jugador va detras, su puesto. Al acabar el ultimo premio da la clave
+800f borra la pantalla
+8015 el circuito que viene
+801b por puntos
+801e el jugador, el corredor 0
+8022 su puesto
+8025 los decorados 8 y 7
+802f letra doble
+8034 columna 7, fila 4
+806e columna 4, fila 12
+8083 ya se han corrido los siete?
+80ad el primero todavia?
+80b0 no ha empezado
+80e5 la lista
+80eb el jugador entre los cuatro?
+80ef cabe uno mas
+80f3 los tres primeros
+80f7 desde esta fila
+8104 y el cuarto
+810d si no, el suyo
+810e no se lee: 0x7FC4 escribe el corredor de aqui, un 0
+8116 uno
+811b y una linea de puntos
+8136 columna 5, fila 20
+813d va entre los cuatro
+8145 le marca con el signo ;
+814d el ultimo?
+8154 si
+8157 espera una tecla
+815a primero?
+815f la clave, tambien al ganar
+8162 borra el centro
+81ae y escribe la clave
+81b7 la clave
+81ba columna 5, fila 9
+81cc las quince letras
+81d1 una
+81d3 de 0 a F
+81de y espera una tecla
+D 81e1 81e2 corredor_cero El numero del jugador
+81e2 =tiempos_rivales Un tiempo para cada corredor: el que va mejor en el campeonato, sale delante
+81e2 por puntos
+81e5 el orden
+81e8 cuanto se le suma a cada puesto
+81ec el tiempo base del circuito
+81ef al ld de 0x81F4
+81f2 doce
+81f7 el minimo
+81fa y el maximo
+8200 uno entre los dos
+8204 en cuartos de segundo
+8209 mas el base
+820b a quien le toca
+8211 su tiempo
+8219 al jugador, un poco mas:
+821c de 0 a 7 segundos
+8227 =borra_centro Las filas 11 a 21, sin el marco
+823e =dato_circuito HL = el byte E de la descripcion del circuito A
+823e guarda E
+8241 dos bytes por circuito
+8245 la tabla
+8250 =cruza_meta Apunta que la moto p1 ha pasado por meta y ordena la carrera. p1 sale con un puesto, segun p2
+8250 la moto
+8253 0xFF: solo ordenar
+8257 su ficha
+8260 el campo vuelta
+8264 una menos
+8265 y el orden de paso
+826e una lista de vuelta y paso
+8273 todas las motos
+827a el final
+827d ha acabado: tambien cuenta
+8280 corriendo?
+8282 las caidas, al final
+8287 vuelta y paso
+828d sin el bit de estar en la meta
+8293 a la lista
+829c cuantas son
+82a0 para el ld de 0x82D8
+82a5 la ultima
+82a8 doce puestos
+82ad el que va mejor
+82b0 a la lista
+82b4 que puesto quiere
+82b9 bit 1: el del corredor 0
+82be bit 0: el de la moto del jugador
+82c3 desde 1
+82c6 0xFF si no esta
+82ce =el_que_va_delante A = la moto con menos vuelta y paso. Le deja 0xFFFF para no volver a salir
+82d0 ninguna
+82d4 la ultima, escrita por 0x82A5
+82d8 cuantas, por 0x82A0
+82da la suya
+82e6 menor que la mejor?
+82ec si: es la mejor
+82f0 la anterior
+82f6 ninguna
+82ff su sitio en la lista
+8303 ya no cuenta
+830b =cifra_o_letra De 0-15 a 0-9 y A-F
+D 8313 8314 color_pista Verde sobre negro. Lo lee 0x85B1
+8314 == CAMARA Y MOTOS
+8314 =mueve_camara Con p5, la mueven las teclas (ver el circuito). Si no, sigue a la moto p1
+8314 ver el circuito?
+831a las teclas
+831e la X
+8321 y la Y
+8325 arriba, 16 lineas
+832c abajo
+8331 izquierda, 16 puntos
+8338 derecha
+8344 sin salirse del mapa
+8347 =tecla_de_camara Si esta pulsada, suma C a X y B a Y
+834e pulsada?
+8353 no
+8354 la X
+8358 la Y
+835f =suma_con_signo HL + A
+836a restar
+8371 la moto que sigue
+8380 su ficha
+8381 corriendo?
+8384 no: se queda quieta
+8388 su X
+838e mas la de la camara
+8393 menos 32
+8397 a la mitad: se acerca poco a poco
+839a con el semaforo no se mueve de lado
+83a3 lo mismo con la Y
+83ae menos 64
+83bb 6: aun no ha pasado por la salida (son 5 vueltas mas una). Hasta entonces la camara no se mueve en vertical
+83c5 ya la ha pasado: que se quite el semaforo
+83cb y la X, otra media mitad
+83e8 la Y
+83eb el tope de la derecha, escrito por 0x4FF5
+83f7 el de abajo, por 0x5006
+8404 =limita_hl Entre 0 y BC
+8406 negativo?
+840a 0
+840e se pasa?
+8411 no
+8412 el tope
+8415 =mitad HL / 2, con signo
+841a =gira_dibujo El dibujo que toca por la velocidad p4, p5. Se acerca de uno en uno
+841a el byte alto de la velocidad X
+841e y el de Y, cambiado de signo
+8425 parada: se queda como esta
+8427 hacia donde va
+842b hacia donde mira
+842e no se usa: 0x8455 lo pisa
+8431 de 0 a 15
+8436 lo que falta para llegar
+8437 ya mira ahi
+843b por la derecha
+843d por la izquierda
+8441 mas de media vuelta?
+8445 mejor por el otro lado
+8449 un paso
+844b son dieciseis
+8451 pasado el 8, con el bit 7: el mismo dibujo del reves
+8455 lo guarda
+845c =rumbo_de_velocidad E = el rumbo de C (X) y B (Y)
+845c bit 7: hacia abajo
+8468 H = 0 si va a la izquierda
+846b cuanto mas de uno que de otro
+846e casi en diagonal
+8470 iguales
+8474 un poco mas
+8479 mucho mas: recto
+8480 mas vertical que horizontal?
+8483 el otro cuadrante
+8487 a la izquierda?
+848e con el bit de abajo
+8491 =rumbo_a_16 De bit 7 y 0-8 a 0-15
+8498 =proporcion A = cuantas veces cabe el menor en el mayor. D = 0xFF si gana el horizontal
+8498 sin vertical
+84a0 sin signo
+84a6 sin horizontal
+84ae sin signo
+84b4 el mayor
+84bb los cambia
+84c2 las veces que cabe
+84d0 vertical puro
+84d5 horizontal puro
+D 84da 84df prueba_de_parrilla Llama a 0x76F3 una y otra vez, sin fin. No lleva a el ninguna instruccion
+84df =mitad_de_p1 p1 / 2, con signo
+84ea =pinta_motos Todas las motos, el sprite de color del jugador y el puente de la salida
+84ea las motos, en el bufer
+84ed la del jugador
+84f0 no corre
+84f8 19 bytes por moto
+8502 su ficha
+8507 fuera de la carrera?
+850e la Y
+8512 la de la camara
+8519 se ve
+851b no: el sprite, sin color
+852b mas las 32 lineas de arriba
+8532 los atributos del sprite 0
+853d la X
+8541 menos la de la camara
+8548 dos puntos por paso
+8549 y tres columnas
+8550 al VDP
+8555 corriendo
+8559 en el suelo?
+855b el dibujo 16
+855f explotando no lleva sprite
+8562 hacia donde mira
+8569 del reves: los nueve de despues
+856d cuatro numeros por dibujo de 16 x 16
+8577 rojo oscuro
+857f el puente que cruza la pista en la salida
+8582 el primer trozo
+8588 y diez mas
+858a cada cuatro pasos
+859b y el ultimo
+85a1 0x85BD con semaforo, 0x85A4 mientras se quita y 0x85BC despues
+85a4 =sube_semaforo Quita las luces por arriba, cuatro lineas cada paso, y les devuelve el color de la pista
+85a4 las lineas que lleva, escritas por 0x85C5
+85a7 cuatro mas
+85ab 32: ya no se ven
+85b1 el verde de la pista
+85b4 aun no: a pintarlas
+85b6 ya esta: no se vuelve a llamar
+85bc vuelve
+85bd =pinta_semaforo Cuatro luces, dos a cada lado de la salida
+85bd el color; 0, no hay
+85c2 arriba del todo
+85c5 para la proxima
+85c9 el color
+85cc dos a la izquierda
+85d8 y dos a la derecha
+85e1 =una_luz La luz a DE pasos
+85e1 la X de la camara
+85e8 la Y
+85ec menos BC
+85f4 derecho
+85f7 su dibujo
+8603 =color_del_semaforo Pinta de A cuatro trozos de la tabla de colores
+8604 fila 5, columna 3
+8607 al lado
+860a dos filas
+860c dos trozos
+860f cuatro caracteres
+8616 112 bytes a la derecha
+861d la fila de debajo
+8624 =pinta_en_salida El dibujo BC, a DE pasos de la salida
+8626 la X de salida, escrita por 0x5010
+862d la Y, por 0x501A
+8643 =pinta_todas_las_motos En tres pasadas: caidas, corriendo y explotando
+8643 no hay ninguna
+864c esta no corre
+8653 9 o mas: en el suelo
+8657 siempre el mismo dibujo
+865e la siguiente
+8663 las que corren
+8674 y las que explotan, encima
+867f de 2 a 7
+868a =siguiente_moto Z al acabar
+8694 =pinta_caida La explosion (estados 2 a 7) o la moto en el suelo
+8699 en el suelo: la del jugador, con el sprite
+869b explotando, todas con su dibujo
+869e al jp de 0x86D1
+86a1 el dibujo de cada momento
+86a7 ocho dibujos
+86ae para p3
+86b3 un byte antes del dibujo
+86b4 la X
+86bc con dos pasos menos
+86bf la Y
+86c6 mas el byte de delante del dibujo, que siempre es 0
+86ce la pinta
+86d4 con dibujo, tambien la del jugador
+86d9 =pinta_guardando_ix Llama al dibujante sin perder la moto
+86e1 =pinta_moto La moto que corre
+86e1 hacia donde mira
+86e4 la Y
+86ed la X
+86f6 el bit 7, del reves
+86fe 66 bytes por dibujo
+8707 desde 0x899C
+870e su pinta
+8711 0x0F, la del jugador: solo el hueco. El color lo pone el sprite
+8715 quita el or de 0x536E
+871d con el del reves
+8728 lo repone
+8731 =mira_choques Si la moto p3 estaria encima de otra en p1, p2. p3 sale con la otra, o 0xFF
+8732 nadie todavia
+8735 la X
+873b y la Y
+8741 su ficha
+8756 el dibujo que llevara
+8759 lo guarda
+8765 todas
+876a se tocan?
+8771 la siguiente
+8777 ninguna: 0xFF
+877f =choca_con Carry si la moto E toca a la D
+877f no hay moto
+8784 ya ha acabado
+8787 la demostracion y las que corren solas...
+878d chocan siempre
+8791 en otro caso, solo contra las caidas
+8797 ella misma
+879a los cuadros se pisan?
+879e y los puntos?
+87a4 tres o mas filas en comun
+87a8 =cuadros_se_pisan Ocho pasos por dieciseis lineas. A = lo que hay en X; carry si se pisan
+87a8 su X
+87b2 ocho pasos
+87c5 lo mismo con la Y
+87d0 dieciseis
+87e1 =puntos_se_pisan Pone las siluetas de las dos en 0x8910 y cuenta las filas donde coinciden
+87e1 la distancia en Y
+87ed y en X
+87fb la hoja, en blanco
+880a la primera, con su rumbo
+8810 y la otra
+8818 =pone_silueta La silueta de ocho filas del rumbo A
+8818 los rumbos de vuelta comparten silueta
+881a del reves?
+8824 ocho filas
+882b la tabla
+8832 dos bytes por fila
+8837 la fila
+8839 lo que hay que correrla
+883f ocho filas
+8844 una
+8854 la corre
+8862 =mezcla_byte_alto
+8867 =mezcla_byte_bajo
+886a la pone encima
+886c habia algo ahi?
+886f si: una mas
+D 8877 8910 tabla_motos Hasta ocho motos de 19 bytes y un 0xFF. La cinta trae solo dos bytes sin sentido delante
+F 8877 19
+D 8910 8950 hoja_de_choques Las dos siluetas, dos bytes por fila
+F 8910 16
+D 8950 895c orden El orden de la carrera, o el del campeonato
+D 895c 899c siluetas Ocho siluetas de 8 x 8 para los choques, una por cada octavo de vuelta y media
+F 895c 8
+D 899c 8bee dibujos_moto Nueve rumbos de la moto, de horizontal a horizontal: 16 lineas de 4 bytes, dos de dibujo y dos de mascara. Los otros siete rumbos son estos de abajo arriba
+F 899c 2,4
+D 8bee 8e40 dibujos_explosion Seis dibujos de la moto rota: un 0, las 16 lineas y los 6 bytes por linea (tres de dibujo y tres de mascara), y los puntos
+F 8bee 3,6,6,6,6,6,6,6,6,6,6,6,6,6,6,6,6,3,6
+D 8e40 8e83 dibujo_suelo La moto en el suelo, 16 lineas de 4 bytes. Sirve tambien de sprite
+F 8e40 3,4
+D 8e83 8e93 indice_caidas El dibujo de los estados 2 a 9
+F 8e83 w8
+D 8e93 8e9b teclas La fila (x 8) y el bit de cada una de las siete, y una de sobra
+D 8e9b 8e9e circuito_en_ficha Direccion de los datos del circuito y su numero
+F 8e9b w1,1
+D 8e9e 8eac indice_circuitos Los siete
+F 8e9e w7
+D 8eac 8f9b datos_circuitos De cada uno: el mapa, lo que dura el segundo, el tiempo base, las vueltas, dos bytes que no se leen, los espacios y el pais, los espacios y el circuito, los metros, y el record: corredor, tiempo y km/h (o 0xFF)
+F 8eac 16
+8fa7 == EL RUIDO DEL MOTOR
+D 8f9b 8f9d tono_motor El ultimo tono
+F 8f9b w1
+D 8f9d 8f9f suelo_motor El suelo que se pisa
+F 8f9d w1
+D 8f9f 8fa3 velocidad_motor Las dos velocidades, X e Y
+F 8f9f w2
+D 8fa3 8fa7 revoluciones La velocidad que cuenta y las revoluciones, que la siguen poco a poco. Los km/h del marcador son la mitad de las revoluciones
+F 8fa3 w2
+8fa7 =motor_solo_y Suma de las dos
+8fab =ruido_motor En cada interrupcion. Las revoluciones suben de una en una hacia un cuarto de la velocidad, y bajan de golpe
+8fab la velocidad X
+8fae y la Y
+8fb2 el suelo
+8fb5 estos cuatro son los de ir en recto?
+8fc5 cual es mayor
+8fcd la que cuenta
+8fd2 menos de 256: parada
+8fda un cuarto de la velocidad
+8fe2 parada: calla
+8fe6 las revoluciones de antes
+8fe9 hay que bajar?
+8fed si
+8fef una mas
+8ff3 C = 1: baja
+8ff4 la media de las dos
+8ffc las nuevas
+8fff bajando?
+9001 si: el tono baja sin saltos
+9003 las revoluciones por tres
+9007 el byte alto es la marcha (0 a 5), que no se usa
+D 900f 901a trozo_suelto_2 Otra cuenta del tono, que si usaba la marcha. No se llega a ella
+901a el tono: 1.800 menos eso
+9023 el mezclador: tono en A y B, ruido en C
+9025 al PSG
+902a el tono
+902d el byte alto, canal C
+9033 y el bajo
+9039 el volumen del canal C
+903b al maximo
+9041 sin revoluciones
+9047 =calla_motor El canal C, a cero
+D 904e 9056 indice_efectos Los cuatro efectos de sonido
+F 904e w4
+D 9056 9077 efecto_1 Dos bytes por paso: volumen, mezcla y parte alta del tono; y la baja. 0xFF acaba
+F 9056 16
+D 9077 908e efecto_2 El de la moto rota
+F 9077 16
+D 908e 9091 efecto_3 El del derrape
+D 9091 90dc efecto_4 El de pararse
+F 9091 16
+D 90dc 90e8 pintas Una por corredor. Solo importa la del jugador, 0x0F: su moto se pinta con el sprite
+D 90e8 90ec mandos_sueltos Arriba, abajo, derecha e izquierda: lo que hacen a veces las otras motos
+D 90ec 90f2 variables_choques Y de la moto, rumbo, filas en comun y X
+F 90ec 2,1,1,2
+D 90f2 913e nombres_teclas Los siete mandos
+
+913e =ficha_circuito La pantalla del circuito: plano, nombre, metros y vuelta record
+913e el circuito, desde 1
+9142 en Jerez...
+9148 el decorado 1 o el 2
+914f en Alemania...
+9155 decorado 4 o 5
+915a el 10
+915f y el 3
+9162 los datos del circuito
+9166 lo que dura el segundo
+916c el tiempo base
+9174 se salta las vueltas y los dos que siguen
+917c columna 20, fila 15
+9189 columna 16, fila 16
+918c el pais
+918f letra doble
+9194 columna 17, fila 5
+919a Nurburgring es muy largo
+919e columna 19 en los demas
+91a0 el circuito
+91a4 letra normal
+91a7 numeros sin ceros delante
+91aa columna 21, fila 8
+91b0 los metros
+91bc cuatro cifras
+91c6 columna 17, fila 18
+91da columna 16, fila 20
+91e0 el corredor
+91e5 no hay record?
+91f9 columna 16, fila 22
+9211 quien tiene el record
+9214 debajo
+9217 el tiempo
+921a un espacio
+921f y la velocidad
+9222 sin velocidad
+9232 =escribe_con_espacios En HL, los espacios que diga el primer byte de IX y el texto. La ultima letra lleva el bit 7
+923b ninguno
+9245 la letra
+924d era la ultima?
+D 9256 92a5 rejilla_de_letras Restos de otro programa que pintaba letras con el dibujante de decorados. No lleva a ellos ningun salto
+F 9256 16
+92a5 =escribe_en Coloca en HL (columna y fila) y escribe el texto que va detras del call
+92ab =pinta_decorado_p1 El decorado que diga p1
+92ae =pinta_decorado El decorado A
+92af para saber luego si es el 0
+92b2 el 9 lleva la firma
+92b8 el decorado
+92bc dos bytes
+92bd la tabla
+92c4 IX = la lista de piezas
+92c7 que pieza
+92cb no hay mas
+92cd la tabla de piezas
+92d9 desde donde se cuenta
+92dd las lineas y los bytes
+92e1 la Y
+92e4 y la X
+92ea repetida?
+92f2 la siguiente
+92f9 =repite_pieza A veces en total
+92f9 menos la que ya esta
+92fb las que faltan
+92ff bit 7: hacia abajo
+9303 lineas
+9308 0 y los bytes de ancho
+930a lo que baja
+930e dos medios caracteres por byte
+9310 lo que se corre
+9314 la Y nueva
+9318 y la X
+931c otra
+931f una menos
+9328 el decorado 0, que es el de la carrera?
+932c el hueco de la pista: fila 4, columna 3
+932f dieciocho filas
+9331 18 caracteres
+9334 verde sobre negro
+9336 a la tabla de colores
+933f =pinta_pieza Primero los colores y luego los puntos
+9344 Y y X
+9348 lineas
+9349 bytes
+9351 los puntos
+9358 lineas x bytes
+9361 detras van los atributos
+936e filas de caracteres
+9374 los colores
+9377 y los puntos
+9380 =borra_con_clase Si hay un campeonato empezado, con la cortina; si no, de golpe
+9387 =cortina Borra la pantalla linea a linea, de la 16 a la 175, por una franja que se ensancha hasta la mitad y luego se estrecha. Los colores se quedan
+9387 la direccion de cada linea
+938b de la linea 16...
+938d por el margen
+938f 18 caracteres
+9391 hasta la linea 95...
+9396 mas ancha
+9397 y mas a la izquierda
+939a hasta la 127, solo mas a la izquierda
+939e y despues, mas estrecha
+93a0 la columna
+93a3 la linea, como en el Spectrum
+93af una linea de un caracter
+93b6 una espera
+93bb la linea siguiente
+93c1 hasta la 176
+93c7 =marca_reloj Suma diez al contador; cada vez que llega al tope del circuito, un segundo. p1 = lo que falta para volver a ensenarlo
+93c7 en marcha?
+93cc el contador
+93d0 diez mas
+93d4 llega al tope?
+93d8 un segundo
+93db el tiempo de la vuelta sigue a la vista?
+93e1 uno menos
+93e6 columna 23, fila 6
+D 93f0 93f6 reloj El reloj, dentro del texto de un call
+93f7 =suma_segundo
+93f7 los segundos
+93fa vuelta a 0
+9400 los minutos, saltando los dos puntos
+9402 =suma_cifra Una cifra mas; carry si no hay que seguir
+9404 pasa de 9?
+9408 y la de su izquierda
+940b pasa de 5?
+D 9410 94e2 corredores Doce fichas de 16 bytes: puntos, espacios para centrar y nombre. La trece no corre: solo tiene un record
+F 9410 16
+D 94e2 97f4 sin_escribir_1 Relleno de memoria sin usar: tandas de 0xFF y 0x00
+F 94e2 16
+97f4 =sube_primer_trozo Del principio de "asp1", que esta en 0x4000 porque alli hay RAM, a su sitio. 0x4000 queda para el bufer
+97f4 1.000 bytes...
+97f7 ...a 0x8000
+97ff los 2.381 siguientes...
+9802 ...detras del segundo BIN
+980a vuelve
+D 980b 9858 sin_escribir_2 Mas relleno de memoria sin usar
+F 980b 16
+D b06a b09f codigo_suelto_2 Trozo compilado al que no lleva ningun salto
+F b06a 16
+D a06f a0a4 codigo_suelto_1 Trozo compilado al que no lleva ningun salto: ponia la moto del jugador quieta y en el estado 1
+F a06f 16
+D 933e 933f suelto_933e Un ret de mas
+D b82a b839 resto_1 Un salto a 0x4D42 y relleno
+F b82a 3,16
+D b839 bf66 sin_escribir_3 Relleno de memoria sin usar
+F b839 16
+D bf66 c0c3 enlace_desarrollo Un programa que recibe datos de otro ordenador por los puertos 0 a 3 y vuelca registros. Lo llama el arranque de 0xCD60, que el juego no usa
+F bf66 16
+D c0c3 c125 enlace_desarrollo_2 Las rutinas de mandar y recibir un byte
+F c0c3 16
+D c125 c300 version_vieja Trozos de una version anterior del juego: la clave, elegir mando, PRACTICAR... con las llamadas a otras direcciones. No los usa nadie
+F c125 16
+D c300 c303 letra_y_sitio El color con que se escribe (0xF1, blanco sobre negro), la fila y la columna
+F c300 1,2
+D c303 c30e filas_teclado Las nueve filas del teclado y los dos mandos, 0 pulsado
+F c303 11
+D c30e c310 tecla_y_letra El numero de la ultima tecla y su letra
+D c310 c313 contador Sube con cada interrupcion
+D c313 c315 semilla La del azar
+F c313 w1
+D c315 c316 se_paso 0xFF si la multiplicacion no cabe
+D c316 c318 resto_division
+F c316 w1
+D c318 c340 letras_tecleadas Lo que se teclea
+F c318 16
+D c340 c341 letra_doble 1: letras de doble alto
+D c341 c342 formato_numeros Bits 0 y 1, que poner en los ceros de delante; bit 2, solo dos cifras
+D c342 c345 cuenta_del_reloj En marcha, contador y tope
+D c345 c346 tabulador
+D c346 c355 var_editor Variables de la biblioteca
+D c355 c35b repeticion Lo que tarda en repetirse una tecla
+D c35b c363 registros_vdp Los ocho registros: SCREEN 2, sprites de 16 x 16 y todas las interrupciones
+F c35b 8
+D c363 c365 sin_uso_c363 Dos bytes que no se leen
+D c365 c3ad letra_de_cada_tecla Ocho por fila: la letra, o un numero menor de 32
+F c365 8
+D c3ad c3b3 busca_ram Ranura, subranura y pagina que se van probando
+D c3b3 c3c6 texto_sin_ram Insuficiente RAM!
+F c3b3 19
+D c3c6 c415 pinta_puntos_vieja Otra version de 0xC415. Solo lleva a ella el salto 0x4D39, que no usa nadie
+F c3c6 16
+c415 == LA BIBLIOTECA
+c415 == Pantalla, teclado, numeros, texto y sonido. Usa los puertos del MSX a pelo: solo pide a la BIOS que ponga RAM en
+c415 == la pagina 1. Los colores son los del Spectrum, traducidos.
+c415 =pinta_puntos p1 = linea y columna (en medios caracteres), p2 = de donde, p5 lineas, p6 bytes de ancho
+c415 donde
+c418 la columna, en caracteres
+c41a de donde
+c41e las lineas
+c422 los bytes de ancho
+c428 a los otros registros
+c42a lo que hay entre una linea y otra
+c42e fila x 8
+c434 la linea dentro de la fila
+c438 lo que avanza una fila
+c439 la columna x 8
+c440 bit 6: para escribir
+c443 otra columna de bytes
+c445 su primer byte
+c447 el siguiente, para luego
+c449 la direccion en el VDP
+c453 de arriba abajo
+c454 un byte
+c457 la linea siguiente
+c459 el VDP avanza solo...
+c45d hasta acabar el caracter
+c45f el caracter de debajo
+c464 y otra vez la direccion
+c46b quedan lineas
+c46e la columna de la derecha
+c476 =pinta_colores p1 = donde, HL = los atributos, B filas y C columnas
+c478 la columna
+c47b x 8
+c483 la linea
+c486 la fila
+c48c x 256
+c498 mas la columna
+c49c la tabla de colores
+c4a1 de atributo a color
+c4a7 las columnas
+c4ab un caracter
+c4ad sin brillo
+c4af al indice del ld de 0xC4B2
+c4b2 el color del MSX
+c4b5 sus ocho lineas
+c4bc a la tabla de colores
+c4c1 el atributo siguiente
+c4c2 y el caracter de la derecha
+c4cd la fila de debajo
+D c4d9 c559 colores_del_msx De los 64 atributos del Spectrum sin brillo (y otra vez con el) al color del MSX. La segunda mitad no se usa: 0xC4AD quita el brillo
+F c4d9 16
+c559 =copia_a_vram BC bytes de HL a la VRAM DE
+c559 la direccion
+c563 los bytes
+c56d =apunta_vram Prepara el VDP para escribir en p2
+c57a =byte_a_vram p1, al VDP
+D c580 c591 lee_vram_p2 Leer de la VRAM p2 a p1. No lo usa nadie
+F c580 16
+c591 =arranque_maquina RAM en la pagina 1, el VDP, los sprites y la interrupcion
+c592 apaga el aviso del VDP
+c594 la vuelta
+c595 la pila, bajo la tabla de interrupciones
+c599 la ranura de la pagina 1
+c59e la guarda
+c5a1 la pagina de 0x4000
+c5a6 busca RAM en ella
+c5a9 no hay
+c5ac la ranura que vale
+c5b2 el contador
+c5b8 y la semilla, a cero
+c5bb los registros del VDP
+c5be los nueve sprites de la moto
+c5c1 patrones de los sprites
+c5ca y nueve mas, de abajo arriba, desde el segundo. El noveno sale de lo que hay detras y no se usa
+c5cc el segundo dibujo
+c5cf en el sitio 9
+c5d5 la ultima linea...
+c5d9 del cuarto de arriba a la izquierda
+c5dd va al de abajo
+c5e2 hacia atras
+c5e8 y el de abajo, arriba
+c5f3 hacia atras
+c5fd lo mismo con la mitad derecha
+c610 y el ultimo cuarto
+c624 el dibujo siguiente
+c630 la moto en el suelo, sin la mascara
+c633 el sprite 16
+c639 dos columnas
+c63d dieciseis lineas
+c642 cuatro bytes por linea
+c64d la tabla de IM 2
+c650 257 veces 0xFD
+c658 un jp...
+c65d ...a la interrupcion, en 0xFDFD
+c663 la tabla esta en 0xFE00
+c669 solo la primera vez: sube los datos
+c66c las siguientes...
+c66f ...borra la pantalla en su lugar
+c674 =escribir_en_vram Prepara el VDP para escribir en DE
+c67f no hay RAM: lo escribe
+c687 letra a letra, con la BIOS
+c68d un buen rato
+c692 y reinicia
+c693 =ranura_de_pagina A = la ranura de la pagina B, como la quiere la BIOS
+c693 las cuatro ranuras
+c697 dos bits por pagina
+c69e la primaria
+c6a3 tiene subranuras?
+c6a9 el bit 7 lo dice
+c6b1 la secundaria
+c6b3 dos bits por pagina
+c6bc a los bits 2 y 3
+c6c0 =busca_ram_en Prueba las ranuras en la pagina de 0xC3B1. Carry si no hay
+c6c0 desde la 0
+c6cb con subranuras?
+c6cf la pagina
+c6d3 y la ranura
+c6d9 la pone
+c6dc hay RAM?
+c6e3 la siguiente
+c6eb ninguna
+c6ed desde la subranura 0
+c6f5 bit 7: con subranura
+c705 la pone
+c708 hay RAM?
+c70f la siguiente
+c719 =hay_ram Z si 16 bytes se pueden cambiar. Los deja como estaban
+c722 al reves
+c724 se ha quedado?
+c726 como estaba
+c72c =interrupcion Cincuenta veces por segundo: contador, teclado y sonido
+c72e la causa
+c731 no es del VDP: nada
+c73b (no hace nada)
+c73e el contador
+c741 el teclado
+c744 el motor
+c747 los efectos. 0xCC7E cambia el 0xC753 por 0xCCC5
+c753 =nada_mas Vuelve
+c754 =cuenta_pasos
+c754 el contador
+c75b y la semilla del azar
+c763 =borra_pantalla Blanco sobre negro, sin sprites y con los 768 caracteres en su sitio
+c763 apaga la pantalla
+c766 la tabla de colores
+c76c blanco sobre negro
+c76e y asi se escribira
+c771 la pinta
+c774 HL a cero
+c775 escribe desde arriba
+c778 B = 24: 6.144 bytes
+c77a los dibujos, en blanco
+c77d los 32 sprites
+c784 fuera
+c787 la tabla de nombres
+c78e 0, 1, 2...
+c791 =enciende_pantalla
+c794 el bit de ver la pantalla
+c796 el registro 1
+c799 =registro_vdp B en el registro C
+c7a2 =apaga_pantalla
+c7a5 sin ver la pantalla
+c7a9 =registros_del_vdp Los ocho, del 7 al 0
+c7b8 =llena_vram BC veces A desde la VRAM HL
+c7ba la direccion
+c7c3 el byte
+c7cc =nombres_en_orden BC numeros seguidos desde A, en la VRAM HL
+c7cd la direccion
+c7d5 el numero
+c7d8 y el siguiente
+c7df =borra_memoria BC + 1 bytes a cero desde HL
+D c7e8 c807 suelto_c7e8 Volver los sprites a 8 x 8 y poner los colores de tinta y papel por separado. No lo usa nadie
+F c7e8 16
+c807 =lee_teclado Sin que la interrupcion moleste
+c80d =lee_filas Las nueve filas del teclado y los dos mandos
+c80d donde se guardan
+c812 el registro que elige la fila
+c817 la fila C
+c819 sus ocho teclas
+c81f nueve
+c823 mando del puerto 1
+c829 y el del puerto 2
+c82c =lee_mando Los seis bits de un mando, con los dos altos a 1
+c82c registro 15 del PSG
+c832 el puerto
+c836 registro 14
+c83c los bits que sobran
+c841 =teclado_en_interrupcion Lee el teclado y lleva la cuenta de la repeticion
+c844 la letra de antes
+c849 que hay ahora
+c851 nada
+c855 la misma de antes?
+c858 aun no se repite
+c85d ninguna pulsada
+c861 la primera espera
+c871 se esta repitiendo?
+c877 le falta
+c87f empieza a repetirse
+c88b la segunda espera
+c893 otra vez
+c89b =que_tecla La primera tecla pulsada y su letra. 0xFF si no hay
+c89b las filas
+c89e once
+c8a0 alguna pulsada?
+c8ad que bit
+c8b0 el que este a cero
+c8b3 la fila
+c8b6 x 8
+c8b9 mas el bit
+c8ba el numero de tecla
+c8c0 su letra
+c8c5 la guarda
+c8c9 =mira_tecla Z si la tecla A esta pulsada
+c8ca la fila: A / 8
+c8d0 las filas leidas
+c8d6 el bit
+c8db monta un bit n,(hl)...
+c8dd ...en la instruccion de abajo
+c8e3 =tecla_pulsada A y HL = 0 si esta pulsada; 0xFF si no
+c8ee =azar HL y A al azar: la semilla mas R, por 105
+c8ef la semilla, que sube con cada interrupcion
+c8f2 el contador de refresco del Z80
+c8f6 x 1
+c8f8 x 4
+c8fa x 5
+c8fb x 40
+c8fe x 41
+c8ff para la proxima
+D c905 c90c azar_entre_p1_p2 La entrada con p1 y p2. No la usa nadie
+F c905 16
+c90c =azar_entre Un numero al azar entre DE y HL
+c90e los que hay
+c912 65535 entre ellos
+c919 un numero
+c922 redondea
+c92a cuantas veces cabe
+c92e mas el primero
+c933 =guarda_palabra HL en la direccion DE, y DE + 2
+D c93a c9a3 lee_numero Leer un numero del teclado, decimal o hexadecimal, y la entrada de leer un texto. No las usa nadie
+F c93a 16
+c9a3 =lee_texto Lee hasta C letras en 0xC318, con RETURN y borrar. C sale con las que hay
+c9a7 aun no hay tecla nueva
+c9aa donde se guardan
+c9ad el cursor
+c9b0 una tecla?
+c9b7 la da por leida
+c9ba la letra
+c9bd de 32 en adelante, se escribe
+c9c1 16: borrar
+c9c5 13: RETURN
+c9c9 cierra el texto
+c9ca borra el cursor
+c9cf un chasquido
+c9d2 las escritas
+c9d7 queda algo que borrar?
+c9dc una menos
+c9de borra el cursor
+c9e3 y atras
+c9ea no es una letra
+c9ee caben mas?
+c9f1 la guarda
+c9f3 la escribe
+c9f6 un chasquido
+c9fb no caben
+c9fc pita si se ha pedido
+ca07 =cursor Un cuadro que parpadea
+ca07 el contador
+ca0a cada ocho interrupciones
+ca0c hueco
+ca10 o la @, que es un cuadro
+ca15 y vuelve atras
+ca1a =multiplica HL = HL x BC. 0xC315 dice si se ha pasado
+ca1f dieciseis bits
+ca22 el doble
+ca26 si toca, suma
+ca2c =apunta_si_se_pasa
+ca35 =multiplica_8 A = A x C
+ca39 el doble
+ca3c si toca, suma
+ca46 =divide HL = HL / BC; el resto, en 0xC316
+ca4b dieciseis bits
+ca4d un bit al resto
+ca53 cabe?
+ca57 no: lo deja como estaba
+ca58 el bit del cociente
+ca60 el resto
+D ca66 ca7b divide_8 Division de ocho bits. No la usa nadie
+F ca66 16
+ca7b =espera A tandas de mil vueltas. Con A = 0, hasta que se pulse una tecla
+ca7f mil vueltas
+ca8a =espera_tecla Espera a que no haya ninguna y luego a que se pulse una. A = su letra
+ca8a mientras haya una pulsada
+ca91 mientras no haya ninguna
+ca99 =tecla_ahora La que este pulsada, tras una espera corta
+caa4 =relleno_de_ceros E = lo que se escribe en los ceros de delante: 0, nada o un espacio
+cab5 =si_negativo HL sin signo, y escribe un -
+cac0 =si_negativo_8 Lo mismo con un byte
+cac0 con signo?
+cacf =escribe_byte El numero A, con dos o tres cifras
+cad8 desde las centenas
+cada =escribe_numero El numero HL, con cinco cifras
+cae0 -10.000
+cae6 =escribe_4_cifras Desde los millares
+cae6 -1.000
+caec aqui entran los de un byte. Solo dos cifras?
+caf3 -100
+caf9 -10
+caff las unidades
+cb02 =escribe_cifra Cuantas veces cabe -BC en HL
+cb03 resta hasta pasarse
+cb07 devuelve la ultima
+cb0a un cero: puede ser de los de delante
+cb0c desde aqui, ceros de verdad
+cb0f nada que escribir
+cb13 =escribe_texto El texto que va detras del call, hasta un cero
+cb13 la vuelta apunta al texto
+cb1e sigue detras de el
+cb1f =pitido
+D cb23 cb29 salto_de_linea Escribir un 13 o un 9. No los usa nadie
+cb29 =escribe_letra La letra A; el ; sale en azul
+cb29 el ; es la marca del jugador
+cb2d guarda el color
+cb31 azul oscuro sobre negro
+cb40 =escribe_sin_mirar 7 pita, 8 vuelve atras, 9 tabula y 13 baja de linea. 
+cb44 un pitido
+cb49 donde
+cb4c salto de linea
+cb51 tabulador
+cb55 atras
+cb5d una columna
+cb61 al final de la fila anterior
+cb6b lo que salta
+cb77 el espacio
+cb7b minusculas...
+cb83 ...a mayusculas
+cb85 las letras empiezan en el +
+cb87 ocho bytes por letra
+cb8d la letra del juego
+cb92 la columna x 8
+cb99 la direccion en el VDP
+cba5 letra doble?
+cba9 ocho lineas
+cbab una
+cbac al VDP
+cbae doble: cada linea, dos veces
+cbbc y sigue en el caracter de debajo
+cbd0 el color
+cbd5 en la tabla de colores
+cbda ocho lineas
+cbe8 y el del caracter de debajo
+cbfc la columna siguiente
+cc01 cabe?
+cc05 al principio de la fila de abajo
+cc09 25 filas
+cc0e lo guarda
+cc16 =pita
+cc1b =chasquido Un tono corto al teclear
+cc1f tono y espera
+cc2c =tono_de_pitido
+cc31 =toca_tono E = tono, L = lo que dura
+cc32 solo el canal A
+cc3c parte baja del tono
+cc41 y la alta
+cc47 el volumen
+cc4e lo que dura
+cc52 y calla
+cc57 =calla_todo Los tres volumenes a cero
+cc68 =prepara_sonido Los tres canales parados y los efectos en la interrupcion
+cc6a el canal que toca
+cc6d los tres, parados
+cc76 el mezclador
+cc78 solo tonos
+cc7b los efectos...
+cc7e ...al call de 0xC747
+cc88 el ruido, lo mas grave
+cc94 =lanza_efecto p1 = lo que dura cada paso, p2 = los datos. Alterna los canales A y B
+cc94 el canal, escrito por 0xCCA8
+cc98 canal A
+cc9e o canal B
+cca2 el otro, para la proxima
+cca8 de los dos primeros
+ccab los datos
+ccaf en marcha
+ccb3 sin esperar
+ccb7 desde aqui
+ccbd interrupciones por paso
+ccc5 =efectos_en_marcha En cada interrupcion, los tres canales
+ccc5 el canal A
+ccc9 tres
+cccc parado
+ccd2 todavia dura el paso?
+ccdd la duracion
+cce3 por donde va
+cce9 el paso
+ccea 0xFF: se acabo
+ccee canal parado
+ccf2 volumen 0
+ccf7 bit 2: tono; si no, ruido
+ccf9 el mezclador, escrito por 0xCD06
+ccfd abre el tono
+cd02 lo cierra
+cd06 para la proxima
+cd0f el tono, parte baja
+cd11 el siguiente
+cd17 el registro del tono
+cd1e la parte alta
+cd27 el volumen, en los cuatro bits de arriba
+cd30 su registro
+cd36 el canal siguiente
+cd3f =registro_psg C en el registro A del PSG
+D cd45 cd60 canales Tres de nueve bytes: en marcha, espera, datos, registros de tono y volumen, mezclador e interrupciones por paso
+F cd45 9
+D cd60 cddb arranque_de_desarrollo Arranque con un menu de teclas que habla con otro ordenador (0xC3C8 y 0xBFC8). No lleva a el ningun salto del juego
+F cd60 16
+D cddb cf5b letra La letra: del + a la Z, ocho bytes cada una. El ? es el signo de copyright, el < la N con tilde, el = los segundos, el > los minutos y el ; un casco
+F cddb 8
+cf5b =borra_linea Un byte a cero en la linea HL, en direccion del Spectrum
+cf6a =direccion_vdp De la direccion de pantalla del Spectrum a la del MSX
+cf6c la fila, de L a H
+cf78 las tres lineas bajas
+cf7f y el tercio
+D cf84 cfa1 numeros_viejos El principio de otra rutina de escribir numeros. No lleva a ella ningun salto
+F cf84 16
+D cfa1 d009 datos_de_paso Por aqui se pasan los datos el compilado y el ensamblador (p1 a p6 y los demas). En la cinta queda el resto de esa rutina vieja, que se pisa enseguida
+F cfa1 16
+D d009 d089 fichas_0_3 Donde empiezan las fichas (32 bytes cada una). Las cuatro primeras no salen en ningun mapa
+F d009 2
+D d089 d149 suelos Que hay en cada ficha: 0 nada; 1 a 10 asfalto, con los mandos que siguen las otras motos; 17 a 26 igual, pero frenando; 11 a 13, fuera de la pista. Ocupa el sitio de las fichas 4 a 9
+F d089 16
+D d149 d349 fichas Dibujos de 16 x 16, linea a linea
+F d149 2
+D d349 d369 ficha_1a La que se pinta con los numeros 0x1A a 0x21
+F d349 2
+D d369 d3eb luz_semaforo 32 lineas de dos bytes de dibujo y dos de mascara. Ocupa el sitio de fichas que no se pintan
+F d369 2,4
+D d3eb d40d puente Un trozo del puente de la salida: 16 lineas de un byte de dibujo y otro de mascara
+F d3eb 2
+D d40d d449 fichas_sin_dibujo Lo que queda de las fichas 0x20 y 0x21, que se pintan con la 0x1A
+F d40d 2
+D d449 e009 fichas_2 Mas fichas
+F d449 2
+D e009 e309 fichas_128 Las de numero 0x80 en adelante
+F e009 2
+D e309 e449 circuito_imola Los datos de Imola, en el sitio de las fichas 0x98 a 0xA1
+F e309 16
+D e449 e5a9 fichas_3 Las fichas 0xA2 a 0xAC
+F e449 2
+
+9858 == EL PROGRAMA COMPILADO
+9858 == De 0x9858 a 0xB829. Se nota en que cada orden sale siempre con las mismas instrucciones y en que guarda y vuelve
+9858 == a leer variables que ya tiene en un registro. Los comentarios de esta parte son esa orden, releida por
+9858 == tools/compilado.py: [x] es lo que hay en la direccion x, y un si dice lo que tiene que cumplirse para seguir.
+9858 =arranque
+9983 =siguiente_premio Entre un Gran Premio y el siguiente: el menu de la competicion
+9991 =gran_premio Los tiempos de los rivales, los entrenamientos, la parrilla y la carrera
+9a02 =fuera_de_la_parrilla No se ha clasificado: o la ve, o la carrera se sortea
+9a14 =sortea_carrera Hace pasar motos al azar por la meta: seis veces una de las cuatro primeras y once una de la 3 a la 6
+9a1e =sortea_delante
+9a3f =sortea_detras
+9a59 =reparte_puntos La clasificacion de la carrera y la del campeonato
+9a91 =corre_la_carrera
+9aa4 =tanda Entrenamientos, carrera, practica o demostracion, segun modo, mirando y solo_ver
+9ac5 =prepara_y_corre Pinta el decorado y el marcador y entra en el bucle
+9b1f =pinta_marcador
+9c1e =coloca_la_camara Primero, la camara y el semaforo
+9c8a =bucle_de_carrera Un paso: todas las motos, la camara, la pantalla y el reloj
+9c96 =cada_moto
+9dd5 =moto_siguiente
+9dec =pinta_el_paso
+9e7b =espera_ocho Menos en carrera, no antes de ocho interrupciones del anterior
+9f3a =acaba_abandonando
+9f68 =pierde_una_moto Una menos, y dice cuantas quedan
+a006 =espera_la_salida Con el semaforo: moverse descalifica
+a044 =cambia_la_luz De apagado a rojo y a verde, y entonces la salida
+a0a4 =acaba_la_carrera
+a0ed =siguiente_control El control de paso que viene. Pasado el ultimo, el 0
+a13d =mira_control_y_meta A menos de 120 pasos del control, vale. Y si la moto esta en el recuadro de la meta, una vuelta
+a1bd =fuera_de_meta
+a1c7 =en_la_meta Solo cuenta al entrar
+a1d5 =pasa_por_meta La vuelta, el tiempo y el puesto. Si se ha saltado un control, descalificado
+a271 =una_vuelta_menos
+a2c4 =apunta_mejor_vuelta
+a373 =reloj_a_cero
+a39b =marca_que_esta_en_meta
+a3a5 =puesto_en_carrera
+a3d1 =escribe_puesto
+a3ef =descalificado
+a41d =ha_acabado
+a43a =si_no_se_ve_acaba La moto que ha terminado desaparece al salir de la pantalla
+a476 =sigue_la_camara
+a4c8 =saca_la_moto De la tabla a las variables
+a52b =saca_x_y
+a548 =mandos_del_jugador
+a5b0 =velocimetro Pasa la velocidad al ruido del motor y escribe los km/h: la mitad de las revoluciones, 220 como mucho
+a62f =motor_parado
+a644 =motor_de_la_moto Los mandos empujan, el roce frena. El tope del jugador es 2.000; el de las demas baja 100 por moto y sube 500 en carrera
+a717 =gas_por_ejes Primero arriba y abajo
+a827 =gas_en_x Y luego izquierda y derecha
+a91b =devuelve_roce Lo que se frena de lado, si no se pasa del tope, empuja hacia donde se manda
+a994 =cuanto_acelera Menos cuanto mas cerca del tope. Hasta 250, siempre 256
+aa0e =gas_sin_signo
+aa4f =velocidad_sin_signo
+aa90 =roza_x
+aad0 =roza_y
+ab10 =embrague Con el freno/embrague pisado la moto sigue como iba y el gas se acumula; al soltarlo, sale por donde se mande
+ac2a =gas_a_velocidad
+ac5b =suelta_embrague
+ac91 =piensa_la_otra Las otras motos siguen las direcciones escritas en el suelo; a veces, un mando de mas al azar
+ad02 =suelo_de_debajo
+ad25 =suelo_de_al_lado Si no hay asfalto debajo, busca en las cuatro fichas vecinas
+adc9 =mueve_la_moto Da el paso y, si choca con otra, prueba alrededor
+ae81 =prueba_alrededor A la derecha, a la izquierda, abajo y arriba; luego, mas cerca
+af65 =no_cabe Chocando a mas de 1.000. Si la otra va detras en la tabla, o no se ve, se enciman; si no, al suelo
+afb9 =al_suelo
+afec =hay_choque
+affc =queda_ahi
+b009 =mira_suelo De la ficha que hay en mira_x, mira_y
+b00c =mira_suelo_p3 1 a 10 es asfalto (y 17 a 26, asfalto donde hay que frenar); lo demas da 0
+b039 =ficha_de_un_punto
+b09f =velocidad_a_pasos El byte alto, con signo
+b0fe =mandos_del_suelo Los que corresponden a la ficha, si es asfalto
+b12f =pisa_el_suelo Hierba, y se frena; una valla o una bala de paja, y se cae
+b192 =caen_las_dos Una de cada once veces, tira tambien a la otra
+b1a4 =choca_con_algo Por encima de 1.200, la moto queda rota
+b1c9 =cae_o_para Por encima de 600, se cae; si no, se para
+b226 =rota_la_mia
+b241 =hierba
+b25b =suena_caida
+b26a =suena_explosion
+b279 =suena_parada
+b288 =suena_derrape
+b297 =suena_y_calla_motor
+b2a5 =suena_ya
+b2a9 =mueve_caida La explosion (estados 2 a 8) o la moto en el suelo (9 a 15), que luego sigue
+b32e =rota
+b36a =datos_del_circuito
+b444 =ficha_de_la_moto La del jugador, quieta en la salida y con todas las vueltas
+b49f =menu_1 El principal
+b4a2 =menu_1_otra_vez
+b4d7 =saca_teclas
+b534 =menu_2 El de la competicion
+b54d =menu_2_otra_vez
+b57a =elige_entrenamientos
+b587 =elige_clasificacion
+b5a6 =elige_ver_circuito
+b5b6 =elige_demostracion
+b5c9 =demostracion_y_menu
+b5cf =demostracion
+b60b =decorado_menu
+b637 =decorado_y_menu_2
+b63d =ver_circuito
+b655 =monta_si_falta El circuito solo se monta una vez
+b6f7 =segundos_a_cifras
+b747 =cifras_a_segundos
+b7bd =escribe_tiempo_p1
+b7de =pon_suceso Solo si es mas grave que el que hay
+b7fd =escribe_tecla
+b80a =borra_mensaje
+# Segunda vuelta: lo menudo
+4fec una palabra
+4ff0 por ocho
+4ff4 menos lo que se ve
+4ffc una palabra
+5001 por dieciseis
+5005 menos lo que se ve
+5028 los cuatro bits bajos
+5042 empieza en cero
+5046 el bit que sale del ancho
+5049 toca sumar la fila
+505f el bit bajo de los bytes
+506c la primera ficha que se ve
+508a hasta 0xA1
+508e la misma ficha
+5091 fuera el bit de reflejar
+50a0 tres pasos a la derecha: x 32 en BC
+50b1 4.096 bytes mas
+50bd en la lista
+50c6 a la columna siguiente de la lista
+50c8 fichas de la fila
+50d2 tres bytes: la fila siguiente
+50da filas
+50f0 y su byte alto
+50ff cero: que reste
+5107 los dos bytes de la linea
+5113 la linea de abajo
+5118 fichas de la columna
+5120 340 lineas de vuelta, 0x0D1E bytes
+5123 columnas
+5129 sin saltar nada
+5139 el byte de mas
+513d dentro del bufer
+5154 entra un cero
+515c lineas
+5163 otra vez desde el final
+5168 21 bytes
+5170 lineas
+5173 pasadas
+518e en negativo
+51c3 un paso: dos bits
+51c7 dos: cuatro
+51cb tres: seis
+51d7 las dos mitades
+51e1 el bit de reflejar
+51e6 derecho
+51f0 del reves
+524c en positivo
+524e lineas que quedan
+5264 ya en bytes
+5267 lo que se separan
+5293 bytes que se salta
+52a5 los bytes que quedan
+52c1 desde el primero que se ve
+52cf una linea mas (o menos)
+52dc ocho bits
+52e0 desde cero
+52f0 ocho bits
+52f2 los 21 bytes
+52f4 desde cero
+5302 desde el principio de la ventana
+5306 y la columna
+532b el byte de relleno del dibujo
+5333 y el de la mascara
+533a la linea de antes
+533e uno solo?
+5346 entra un cero
+5356 cuantos bytes, escrito por 0x51DB
+5371 a la pista
+537a la linea de abajo, 21 bytes mas alla
+5395 por ocho
+5399 bit 6: para escribir
+539b la direccion
+53ab la segunda linea
+53af la tercera
+53b3 la cuarta
+53b7 la quinta
+53bb la sexta
+53bf la septima
+53c3 y la octava
+53c8 caracteres
+53d1 las ocho lineas
+61ff para todos los demas
+6202 desde el primer byte
+6227 BC = las fichas
+622d la primera
+6241 los tramos no se copian tal cual
+6245 el primero, una vez
+6250 en el mapa
+6257 el primer tramo
+6267 bit 5 del tramo?
+6276 los cuatro bits altos
+628a ya ha salido?
+6290 una vez
+62ea la lista de la cerca
+62f7 los cuatro bits altos
+6303 fila x ancho
+630b en el mapa
+6310 la esquina de arriba a la izquierda
+6314 la de arriba a la derecha
+6318 la de abajo a la izquierda
+631c la de abajo a la derecha
+632d el punto
+6340 alto x ancho del mapa
+6345 el punto
+6358 alto x ancho del mapa
+635d el punto
+638e un tramo
+6396 vacio
+63a0 pasado el 0x87
+63af en la tabla
+63cb la siguiente pareja
+63d6 izquierda y derecha
+63d9 las dos?
+63de arriba y abajo
+63e0 las dos?
+63e9 sin izquierda ni derecha
+63ee sin arriba ni abajo
+6417 en la tabla
+6419 su ficha
+642e el lado
+643a lo guarda
+6445 la lista, en el numero de veces
+6449 las veces
+6456 se une por el final
+6459 el codigo otra vez
+6463 por el principio
+6467 el numero de tramo
+646f por cinco
+6476 el tramo
+647d lo guarda
+6482 lo guarda
+6492 una menos
+64a0 avanza
+64a4 el que viene
+64c2 el tramo que se pinta
+64c7 menos de 8
+64cb menos de 16
+64cf menos de 20
+64d3 menos de 24
+64df el rumbo
+64e4 y el juego de fichas
+64fb por dos
+6501 la pareja de este rumbo
+6509 la curva que lo adelanta
+650f la que lo atrasa
+6534 el rumbo nuevo
+6541 el ultimo del derecho
+6548 el primero del reves
+6553 menos de 10 es asfalto con borde
+6557 los demas
+655a los diez primeros
+656a las fichas del mapa
+6578 lo pone
+657e lo pone
+6591 con xor
+659a cabe?
+65a1 el sitio
+65af objetos
+65b5 suma a cero
+65be corto
+65d6 0x80?
+65de uno solo
+65e5 cuantos son
+65e9 0x80?
+65f3 avanza
+65f9 un byte?
+65ff la parte alta
+6600 avanza
+6609 avanza
+6613 dentro del mapa
+6626 el ultimo?
+6630 el codigo
+663c en la tabla
+6641 lo guarda
+6646 lo guarda
+6652 el bit 7
+6664 alto x ancho mas alla
+666f a la derecha
+6677 el nuevo sitio
+6682 los que faltan
+668a hasta el proximo
+6691 dos bytes
+669a la segunda?
+66a5 la segunda lista
+7262 el bufer
+7267 el siguiente byte
+7285 0x7253
+728a 0x7252
+728f 0x7254
+7293 el alto
+72a8 el mismo dato, como contador
+72ae la linea del margen
+72bc 22, aunque se cambia enseguida
+72c1 el mapa
+72d2 columna del margen
+72de se acabo la cuenta?
+72e3 una fila menos
+72eb empieza otra cuenta
+72ef la linea
+72f8 para pintarla
+72ff hasta 0x26
+730a hasta 0x45
+7317 pinta sus puntos
+7320 la columna
+732d la fila siguiente del mapa
+7347 el ancho entre cuatro, que no se usa
+7368 ocho lineas
+736e un byte
+737a desde el principio
+7380 el primer byte
+738f la ficha
+7396 o 0x26
+73a0 0x31
+73af la columna
+73b8 lo pinta
+73be cada cuantas filas
+73cb el de debajo
+73ce la columna
+73d8 y el ultimo
+73e6 aun no?
+73eb solo la primera
+73f3 donde se vera la raya
+7409 entre ocho
+7415 linea x 19
+741d en el bufer
+741f el punto de la izquierda
+742c lo pone
+7437 los atributos, a cero
+7440 los pinta
+74a0 el final de la lista
+74cd cuantas, escrito por 0x74A7
+74e5 una menos
+74ed la espera de esta letra
+7500 la letra
+750d una parada?
+7514 lo escribe
+751a la 21
+7520 la nueva espera
+762d el puesto, en cifras
+7636 de byte a palabra
+7651 en la tabla
+7652 los puntos
+7669 en su ficha
+7693 y ahi se escribe
+7697 lo escribe
+769d la fila de abajo
+76ab columna 5
+76b2 la marca
+76b5 (no hace nada)
+76be (no hace nada)
+76c3 el 6
+76c8 y el 7
+76de la descripcion
+772b el numero
+772e doce
+773e ocho
+7745 y el final
+7896 el primero
+7898 y el segundo
+7899 al reves
+789b ya estan cambiados
+78b3 a cero
+78e1 tres espacios
+78fb lo escribe
+790c dentro de los ocho?
+7911 columna 6
+792e el ultimo
+7934 segundos entre 60
+793a los escribe
+793f lo escribe
+794a los escribe
+794f lo escribe
+7960 un numero
+7963 de 0 a 127
+7975 un numero
+7978 de 0 a 127
+799e a palabra
+79b2 doce
+79bc doce tiempos
+79c6 el que toca
+79cf los cambia
+79d8 y sus corredores
+79df de vuelta a los tiempos
+79e5 el ultimo
+79eb el penultimo
+79f3 doce puestos
+79f6 busca el cero
+7a19 19 bytes
+7a1b a cero
+7a2d los suma
+7a34 los suma
+7a38 X
+7a3e Y, parte baja
+7a41 y alta
+7a4e en la tabla
+7a50 la pinta
+7a59 de 0 a 3
+7a78 19 bytes mas alla
+7a82 dieciseis lineas
+7a85 para la fila de atras
+7a9e lo pinta
+7b7d la letra de los altos
+7b84 a los cuatro bits de arriba
+7b8b el byte
+7ba2 diez
+7ba5 el tope contra el byte
+7bb5 el circuito
+7bc4 los dos a cero?
+7bd0 doce corredores
+7bd3 al azar
+7bda lo que sobra
+7be4 al corredor B - 1
+7beb cuatro parejas
+7bf5 tres parejas
+7bfb corredor o puntos del tercero
+7c07 los del segundo de la clave
+7c10 16 bytes por corredor
+7c17 tiene puntos?
+7c21 en marcha
+7c2a detras del circuito y las motos
+7c2d el corredor
+7c2f y sus puntos
+7c31 se los pone
+7c39 su ficha
+7c3c el primer byte
+7c58 lo toca
+7caa siete
+7cc7 0xFF: sin elegir
+7cc9 las otras seis
+7d00 escribe su letra
+7d0a quince tandas
+7d3d el cuadro
+7d41 siete menos las que faltan
+7d4c el carry, al reves
+7d53 fila 20, columna 0
+7d5a una letra
+7d5e la escribe
+7d6b los cuatro bits altos
+7d6e con lo que llevaba
+7d78 la letra
+7d7b del 0 al 9
+7d84 la tecla
+7d89 tres columnas mas
+7da8 primer byte
+7db0 segundo
+7dc6 cuatro
+7dcd tres
+7dd5 sus puntos
+7ddd diez bytes
+7de3 desde el primero
+7deb uno
+7df3 el byte
+7df4 los cuatro bits bajos
+7df8 la otra letra
+7dff los cuatro altos
+7e01 cuatro bits
+7e04 que letra es
+7e09 las letras, en 0x4E07
+7e0a la guarda
+7e11 un byte
+7e13 sus dos nibbles
+7e1e el corredor
+7e26 y los puntos
+7e36 doce puestos
+7e40 0xFF si no ha salido
+7e46 su ficha
+7e49 los puntos
+7e4f por dieciseis
+7e58 desde 0x9410
+7e67 a la lista
+7e73 doce
+7e75 menos no se puede
+7e7a el siguiente del orden
+7e86 doce
+7e88 ninguno
+7e92 el mejor hasta ahora
+7e94 y quien es
+7e9e el corredor
+7eac el joystick, elegido
+7eb2 TECLADO
+7ec1 JOYSTICK
+7ed4 doce
+7ee7 lo pinta
+7fa6 su ficha
+7faa cuantos
+7fb1 lo escribe
+7fb8 una letra
+7fbb la escribe
+7fdb el siguiente
+7fe2 dos espacios
+7ff4 un punto
+8006 otra vez sin formato
+8012 (no hace nada)
+8018 para la ficha
+8027 el 8
+802c y el 7
+8086 siete
+80fa las tres
+8100 detras?
+8106 el puesto 4
+8108 uno mas
+8111 en la fila 19
+8118 solo la suya
+8141 cinco filas mas arriba, y su puesto
+8148 la marca
+814a la pone
+8150 el septimo premio
+81cf quince
+81d6 la escribe
+81f4 el tiempo base, escrito por 0x81EF
+8206 entre cuatro
+8210 su sitio en la lista
+8222 se lo suma
+8229 columna 1
+822e treinta
+8230 un espacio
+8232 lo escribe
+8239 hasta la 21
+8248 en la tabla
+824e y el byte pedido
+825a 19 bytes por moto
+825d por cual es
+8263 desde el campo vuelta de la primera
+8269 el que hace este
+8277 su estado
+828a el orden
+8291 lo quita
+829a la siguiente
+82b8 A = 0, el jugador
+82bb su sitio
+82c0 el de su moto
+82d3 nada menor aun
+82dd la marca de ya sacada
+82e2 vuelta y paso
+82ef cual es
+8306 borrada
+830b una cifra
+830d hasta el 9
+8310 de la A en adelante
+8329 mira la primera
+832e la segunda
+8335 la tercera
+833a y la cuarta
+8347 la tecla
+8355 la X
+835a la Y
+835f suma o resta?
+836c el acarreo de un negativo
+8377 19 bytes por moto
+837a por cual es
+8382 estado 1
+8392 las dos juntas
+83b1 centrada
+83b2 a la mitad
+83dc entre dos
+83df y entre cuatro
+83f1 la X, en su sitio
+83fd y la Y
+8417 baja el bit de arriba
+8421 para que arriba sea positivo
+8424 alguna de las dos?
+8439 uno mas
+8453 0x91 menos el rumbo
+8462 hacia abajo
+846a hacia la derecha
+8475 menos de siete veces
+847a que eje gana
+8486 12 menos E
+848d 8 menos E
+8495 0x90 menos el valor
+8499 0 o 1 es casi parada
+84a7 0 o 1 es casi parada
+84b5 gana el vertical
+84be gana el horizontal
+84c3 resta el menor
+84c9 el resto, 2 o mas?
+84cd redondea hacia arriba
+84fe otra moto
+8506 su estado
+8511 la Y entera
+8517 se ve?
+851c el color del sprite 0
+8526 ahi
+8538 ahi
+8540 la X entera
+8546 desde el borde
+8554 el estado otra vez
+8567 el bit 7
+856b 0x81 es el dibujo 9
+856f por cuatro
+8574 el dibujo
+857c y el color
+8585 la pinta
+8590 la pinta
+8593 cuatro pasos mas
+859e la pinta
+85fe la pinta
+8612 32 bytes de un color
+863d la pinta
+864f ya ha acabado
+865b la pinta
+866a corriendo
+866c la pinta
+867b del 2...
+8681 la pinta
+868a 19 bytes por moto
+868f su estado
+8694 en el suelo?
+86aa en la tabla
+86db la pinta
+86f7 solo el bit 7
+86fa el numero de dibujo
+8705 x 64
+870a su dibujo
+8723 la pinta
+872b el or (iy+d) son tres bytes: 0xFD...
+872e ...y 0xB6
+874c por cual es
+875c en su ficha
+8772 la siguiente
+8798 es la misma?
+87a1 cuantas filas
+87b6 lo que se separan
+87b9 a la derecha o a la izquierda
+87bd llega a tocarla?
+87c2 y por el otro lado
+87c9 su Y
+87d4 lo que se separan
+87db llega?
+87de y por el otro lado
+87e9 hacia arriba
+87f6 hacia la izquierda
+8801 64 bytes
+880d en su sitio
+8814 en el suyo
+8822 el que le corresponde del derecho
+8826 ocho filas por silueta
+882f la silueta
+883c lo que falta para el byte
+8847 la fila siguiente
+884e justo en su byte
+8857 lo que cae en el primer byte
+885a y en el segundo
+8864 con xor
+8869 con xor
+886d se han apagado puntos?
+8873 para 0x879E
+8fb9 suelo 4
+8fbd suelo 2
+8fc1 suelo 1
+8fd5 mas de 255?
+8fe0 dos pasos
+8feb subiendo
+8ff8 entre dos
+900a por dos. El tono sube y vuelve abajo cada 85 revoluciones, como al cambiar de marcha
+9008 y el tono sale del bajo
+9027 al PSG
+9030 lo escribe
+9036 lo escribe
+903d lo escribe
+9044 a cero
+9049 en silencio
+9146 el decorado 1
+9153 el decorado 5
+9158 el 10
+915d el 3
+9169 lo guarda para el reloj
+916e el tiempo base
+91a3 formato normal
+91b5 la parte alta
+91ba nada en los ceros
+91fc NUEVO TRAZADO: no hay tiempo de antes
+9235 cuantos
+923e un espacio
+9240 lo escribe
+9248 sin el bit 7
+924a la escribe
+92b4 DINAMIC SOFT. 1988
+92c0 en la tabla
+92d5 en la tabla
+92dc su principio
+92e7 la pinta
+92ef las demas
+92f5 cuatro bytes por pieza
+9315 mas lo que baja
+9319 mas lo que se corre
+9339 la fila siguiente, 256 mas alla
+935e lineas x bytes
+9365 detras de los puntos
+9372 lineas entre ocho
+93ad la columna
+93bd cada ocho lineas cambia de ancho
+93d2 lo guarda
+93d7 y el resto para el siguiente
+93ed lo escribe
+93fc las unidades
+9402 una mas
+9407 vuelve a 0
+9409 la de la izquierda
+940e vuelve a 0
+97fa los que faltaban por encima de 0x8000
+9805 lo que queda hasta 0x4D35
+c432 fila por ocho
+c435 las tres lineas bajas
+c43f la columna
+c44d parte baja
+c450 y alta
+c455 al VDP
+c45b cambia de caracter?
+c461 ocho lineas atras
+c465 la direccion otra vez
+c468 y su parte alta
+c46f otra columna
+c47f sin las tres lineas bajas
+c48a entre ocho
+c491 256 bytes por fila de caracteres
+c49b la columna
+c49f en la tabla
+c4ac el atributo
+c4cf la fila de caracteres
+c55b parte baja
+c560 y alta
+c564 al VDP
+c569 quedan?
+c572 parte baja
+c577 y alta
+c57d al VDP
+c59b la que hay puesta
+c5b5 seis bytes
+c5c4 nueve por 32
+c5c7 a la VRAM
+c5df ahi
+c5e3 al VDP
+c5ee en su sitio
+c5f4 al VDP
+c5f9 el cuarto siguiente
+c605 en su sitio
+c60b al VDP
+c619 en su sitio
+c61f al VDP
+c626 32 bytes por dibujo
+c636 el patron 64
+c640 al VDP
+c645 a la linea de debajo
+c653 0xFD
+c667 a partir de aqui, IM 2
+c676 parte baja
+c67b y alta
+c683 el final
+c68f 255 tandas
+c69b la pagina siguiente
+c6a6 0xFCC1 mas la ranura
+c6be junta las dos
+c6ca 0xFCC1 mas la ranura
+c6e7 cuatro
+c6ee la que se prueba
+c6fb con su primaria
+c713 cuatro
+c71c el principio de la pagina
+c71f dieciseis bytes
+c723 lo cambia
+c727 y lo devuelve
+c769 32 x 24 caracteres
+c780 cuatro bytes por sprite
+c78a tres tercios
+c791 el registro 1
+c79a el valor
+c79d bit 7: es un registro
+c7a2 el registro 1
+c7a9 desde el ultimo
+c7af lo escribe
+c7bb parte baja
+c7c0 y alta
+c7c4 al VDP
+c7ce parte baja
+c7d3 y alta
+c7d6 al VDP
+c7df el primero, y los demas se copian de el
+c808 las lee
+c814 sin tocar los otros bits
+c81b la guarda
+c826 sus botones y su palanca
+c82e elige el 15
+c834 que mando
+c838 elige el 14
+c83a la palanca y los botones
+c83e lo guarda
+c841 todas las filas
+c859 no hay tecla nueva
+c86d lo que falta para repetir
+c880 ya se repite
+c896 la espera corta
+c8a1 ninguna en esta fila
+c8c3 en la tabla
+c8ce entre ocho
+c8d5 en las filas leidas
+c8e0 el bit lo pone 0xC8DD
+c8e3 la mira
+c8f9 x 2
+c8fd x 32
+c915 cociente
+c927 sin redondear
+c936 los dos bytes
+c9cc un espacio
+c9d9 hay alguna escrita?
+c9e0 lo escribe
+c9e5 lo escribe
+ca02 o calla
+ca12 lo escribe
+ca23 el multiplicador, por BC...
+ca25 ...y A
+ca2c se ha pasado
+ca36 desde cero
+ca37 ocho bits
+ca47 el cociente
+ca51 al resto
+ca5e el ultimo bit
+ca84 mil
+ca8d ninguna?
+ca94 ninguna?
+ca99 mil vueltas
+ca9e las filas
+caaa un 0
+caaf nada
+cab2 un espacio
+cab5 con signo?
+cab8 negativo?
+cabd el complemento
+cac3 negativo?
+cac7 sin signo
+caca el menos
+cad2 que hacer con los ceros
+cad5 y con el signo
+cada que hacer con los ceros
+cadd y con el signo
+cae3 la escribe
+cae9 la escribe
+caef el bit 2
+caf6 la escribe
+cafc la escribe
+cb14 una letra
+cb19 la escribe
+cb1f el 7
+cb36 la marca
+cb38 y la escribe
+cb6f cabe?
+cb7f hasta la z
+cb8c por ocho
+cb98 HL = donde va
+cb9a parte baja
+cba2 y alta
+cbb2 repetida
+cbbe parte baja
+cbc2 la fila de debajo
+cbc5 las otras cuatro
+cbc8 dos veces
+cbd2 parte baja
+cbd7 y alta
+cbdf al VDP
+cbea parte baja
+cbef la fila de debajo
+cbf7 al VDP
+cc16 lo toca
+cc22 muy corto
+cc24 lo toca
+cc2c tono 90
+cc2f seis tandas
+cc36 al PSG
+cc39 calla los tres
+cc49 volumen 10
+cc57 canal A
+cc5c canal B
+cc61 canal C
+cc63 volumen 0
+cc70 el B
+cc73 el C
+cc85 al PSG
+cc8c al PSG
+cc8f y calla
+ccc0 en su canal
+ccd8 una interrupcion menos
+cce0 la espera
+cd0b al PSG
+cd14 para la proxima
+cd1b al PSG
+cd1f dos bits
+cd24 el registro siguiente
+cd2e los cuatro bits altos, abajo
+cd33 al PSG
+cd39 nueve bytes por canal
+cd3f que registro
+cd42 y que valor
+cf5d donde esta
+cf60 un byte
+cf64 lo borra
+cf76 tres veces: la fila
+cf7c con la columna
+7d6c =suma_nibble
+ca7e =espera_tandas A tandas de mil vueltas
+cc63 =volumen_a_cero
